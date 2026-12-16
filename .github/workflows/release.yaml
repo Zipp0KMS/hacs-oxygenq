@@ -1,0 +1,36 @@
+name: Release
+
+# Legt automatisch Tag + Release an, sobald in manifest.json eine neue Version steht.
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/oxygenq/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version lesen
+        id: version
+        run: echo "tag=v$(jq -r .version custom_components/oxygenq/manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Release anlegen, falls noch nicht vorhanden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG gibt es schon."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
