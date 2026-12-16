@@ -6,7 +6,7 @@ import re
 
 DOMAIN = "oxygenq"
 LOGGER = logging.getLogger(__package__)
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 NAME = "Oxygen.Q Warteschlange"
 
 WS_URL = "wss://public.oxygenq.com/websocket"

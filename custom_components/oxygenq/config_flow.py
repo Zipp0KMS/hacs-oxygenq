@@ -71,11 +71,10 @@ def _notify_dienste(hass: HomeAssistant) -> list[str]:
 
 
 def _zahl(maximum: int, einheit: str | None = "min", schritt: int = 1) -> selector.NumberSelector:
-    return selector.NumberSelector(
-        selector.NumberSelectorConfig(
-            min=0, max=maximum, step=schritt, unit_of_measurement=einheit, mode=selector.NumberSelectorMode.BOX
-        )
-    )
+    konfig = selector.NumberSelectorConfig(min=0, max=maximum, step=schritt, mode=selector.NumberSelectorMode.BOX)
+    if einheit:
+        konfig["unit_of_measurement"] = einheit
+    return selector.NumberSelector(konfig)
 
 
 def _einstellungen(hass: HomeAssistant, v: dict[str, Any]) -> dict:
