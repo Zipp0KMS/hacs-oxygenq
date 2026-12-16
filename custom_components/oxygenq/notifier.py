@@ -136,15 +136,36 @@ class ArztNotifier:
         st = self.hass.states.get(self.person)
         if not o or not st:
             return None
-        lat, lon = st.attributes.get("latitude"), st.attributes.get("longitude")
-        if lat is None or lon is None:
+        pos = self._position(st)
+        if not pos:
             return None
-        return distance(lat, lon, o["latitude"], o["longitude"])
+        return distance(pos[0], pos[1], o["latitude"], o["longitude"])
+
+    def _position(self, st: Any) -> tuple[float, float] | None:
+        """Koordinaten der Person; sonst der neueste GPS-Tracker der Person."""
+        lat, lon = st.attributes.get("latitude"), st.attributes.get("longitude")
+        if lat is not None and lon is not None:
+            return float(lat), float(lon)
+        beste = None
+        for tid in st.attributes.get("device_trackers") or []:
+            t = self.hass.states.get(tid)
+            if not t or t.attributes.get("latitude") is None or t.attributes.get("longitude") is None:
+                continue
+            if beste is None or t.last_updated > beste.last_updated:
+                beste = t
+        if beste is None:
+            return None
+        return float(beste.attributes["latitude"]), float(beste.attributes["longitude"])
+
+    def tracker(self) -> list[str]:
+        """Person und ihre Tracker (für Änderungs-Listener)."""
+        st = self.hass.states.get(self.person)
+        return [self.person, *((st.attributes.get("device_trackers") or []) if st else [])]
 
     def starten(self) -> None:
         self._unsubs.append(self.c.async_add_listener(self._bei_daten))
         self._war_in_zone = self._in_zone()
-        self._unsubs.append(async_track_state_change_event(self.hass, [self.person], self._bei_zone))
+        self._unsubs.append(async_track_state_change_event(self.hass, self.tracker(), self._bei_zone))
         if wert(self.entry, CONF_TEILEN):
             self._unsubs.append(self.hass.bus.async_listen("mobile_app.share", self._bei_teilen))
 

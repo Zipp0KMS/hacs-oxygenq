@@ -41,7 +41,7 @@ class InDerPraxis(BinarySensorEntity):
             self.async_write_ha_state()
 
         self.async_on_remove(async_dispatcher_connect(self.hass, self._n.signal, neu))
-        self.async_on_remove(async_track_state_change_event(self.hass, [self._n.person], neu))
+        self.async_on_remove(async_track_state_change_event(self.hass, self._n.tracker(), neu))
         self.async_on_remove(self._n.c.async_add_listener(neu))
 
     @property
