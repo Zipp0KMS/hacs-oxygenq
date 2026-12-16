@@ -6,7 +6,7 @@ import re
 
 DOMAIN = "oxygenq"
 LOGGER = logging.getLogger(__package__)
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 NAME = "Oxygen.Q Warteschlange"
 
 WS_URL = "wss://public.oxygenq.com/websocket"
@@ -15,6 +15,7 @@ RE_TICKET_ID = re.compile(r"oxygenq\.com/t/([A-Za-z0-9]+)")
 
 CARD_URL = "/oxygenq/oxygenq-card.js"
 PANEL_URL = "/oxygenq/oxygenq-panel.js"
+BILD_URL = "/oxygenq/icon.png"
 PANEL_NAME = "oxygenq"
 PANEL_PFAD = f"/{PANEL_NAME}"
 PANEL_TITEL = "Wartezimmer"

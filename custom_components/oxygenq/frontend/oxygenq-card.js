@@ -76,11 +76,7 @@ class OxygenqPerson extends HTMLElement {
           background: color-mix(in srgb, var(--arzt-primary) 10%, var(--card-background-color, #fff));
         }
         .kopf { display: flex; align-items: center; gap: 12px; }
-        .symbol {
-          width: 40px; height: 40px; border-radius: 50%; flex: none;
-          display: flex; align-items: center; justify-content: center;
-          background: color-mix(in srgb, var(--arzt-primary) 18%, transparent); color: var(--arzt-primary);
-        }
+        .symbol { width: 40px; height: 40px; border-radius: 10px; flex: none; display: block; }
         .titel { font-weight: 600; font-size: 16px; color: var(--primary-text-color); }
         .unter { font-size: 13px; color: var(--secondary-text-color); margin-top: 2px; }
         .zahn { border: none; background: transparent; color: var(--secondary-text-color); cursor: pointer; padding: 8px; border-radius: 50%; }
@@ -119,7 +115,7 @@ class OxygenqPerson extends HTMLElement {
       </style>
       <ha-card>
         <div class="kopf">
-          <div class="symbol"><ha-icon icon="mdi:doctor"></ha-icon></div>
+          <img class="symbol" src="/oxygenq/icon.png" alt="">
           <div style="flex:1; min-width:0">
             <div class="titel" id="titel">Oxygen.Q Warteschlange</div>
             <div class="unter" id="unter"></div>

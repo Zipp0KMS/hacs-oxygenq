@@ -21,6 +21,7 @@ from .const import (
     ATTR_ENTRY_ID,
     ATTR_URL,
     ATTR_USER_ID,
+    BILD_URL,
     CARD_URL,
     CONF_PERSON,
     DOMAIN,
@@ -103,6 +104,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 CARD_URL,
                 str(Path(__file__).parent / "frontend" / "oxygenq-card.js"),
                 cache_headers=False,
+            ),
+            StaticPathConfig(
+                BILD_URL,
+                str(Path(__file__).parent / "brand" / "icon@2x.png"),
+                cache_headers=True,
             ),
             StaticPathConfig(
                 PANEL_URL,

@@ -1,5 +1,7 @@
 # Oxygen.Q Warteschlange für Home Assistant
 
+<img src="custom_components/oxygenq/brand/icon.png" width="96" alt="Oxygen.Q Warteschlange">
+
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz) [![Validate](https://github.com/Zipp0KMS/hacs-oxygenq/actions/workflows/validate.yaml/badge.svg)](https://github.com/Zipp0KMS/hacs-oxygenq/actions/workflows/validate.yaml)
 
 Zeigt, wie viele Personen beim Arzt noch vor dir sind – für Praxen mit dem Aufrufsystem **Oxygen.Q** (QR-Code auf dem Wartezettel, Link `…oxygenq.com/t/…`). Mit Android-Live-Benachrichtigung, Erinnerung beim Ankommen und automatischem Aufräumen.
