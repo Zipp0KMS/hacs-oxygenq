@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
 from .const import (
+    PANEL_PFAD,
     CONF_AUFRAEUMEN_MIN,
     CONF_ERINNERUNG,
     CONF_ERINNERUNG_MIN,
@@ -166,8 +167,8 @@ class ArztNotifier:
         self._unsubs.append(self.c.async_add_listener(self._bei_daten))
         self._war_in_zone = self._in_zone()
         self._unsubs.append(async_track_state_change_event(self.hass, self.tracker(), self._bei_zone))
-        if wert(self.entry, CONF_TEILEN):
-            self._unsubs.append(self.hass.bus.async_listen("mobile_app.share", self._bei_teilen))
+        # Immer horchen – der Schalter "Teilen" wird beim Ereignis geprüft (änderbar ohne Neuladen)
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app.share", self._bei_teilen))
 
     def stoppen(self) -> None:
         for u in self._unsubs:
@@ -198,9 +199,8 @@ class ArztNotifier:
         self._senden(None, "clear_notification", {"tag": self.tag})
 
     def _klick(self, scan: bool = False) -> dict[str, Any]:
-        pfad = str(wert(self.entry, CONF_PFAD) or "").strip()
-        if not pfad:
-            return {}
+        # Leer = eigene Seite "Wartezimmer" in der Seitenleiste
+        pfad = str(wert(self.entry, CONF_PFAD) or "").strip() or PANEL_PFAD
         return {"clickAction": pfad + ("?scan=1" if scan else "")}
 
     def _phase(self, d: dict[str, Any], in_zone: bool) -> str:
@@ -408,6 +408,8 @@ class ArztNotifier:
     # ---------- Teilen an die App ----------
     @callback
     def _bei_teilen(self, event: Event) -> None:
+        if not wert(self.entry, CONF_TEILEN):
+            return
         uid = event.context.user_id
         if not uid or uid != user_id_von(self.hass, self.person):
             return

@@ -79,7 +79,7 @@
           "leise_in_zone": "Inside the radius only silent counting.",
           "erinnerung": "Remind to scan at the practice without a ticket.",
           "aufraeumen_min": "0 = off.",
-          "dashboard_pfad": "Empty = no action.",
+          "dashboard_pfad": "e.g. /doctor/scan – tapping the notification opens it. Empty = “Wartezimmer” page in the sidebar.",
           "farbe_warten": "Hex",
           "farbe_stunde": "Hex",
           "farbe_los": "Hex",
@@ -169,7 +169,7 @@
           "leise_in_zone": "Inside the radius only silent counting.",
           "erinnerung": "Remind to scan at the practice without a ticket.",
           "aufraeumen_min": "0 = off.",
-          "dashboard_pfad": "Empty = no action.",
+          "dashboard_pfad": "e.g. /doctor/scan – tapping the notification opens it. Empty = “Wartezimmer” page in the sidebar.",
           "farbe_warten": "Hex",
           "farbe_stunde": "Hex",
           "farbe_los": "Hex",
@@ -202,6 +202,25 @@
     "binary_sensor": {
       "in_der_praxis": {
         "name": "At the practice"
+      }
+    },
+    "switch": {
+      "erinnerung": {
+        "name": "Scan reminder"
+      },
+      "teilen": {
+        "name": "Accept shared link"
+      },
+      "leise_in_zone": {
+        "name": "Silent at the practice"
+      }
+    },
+    "number": {
+      "vorwarnung_min": {
+        "name": "Early warning"
+      },
+      "losgehen_min": {
+        "name": "Time to leave"
       }
     }
   },

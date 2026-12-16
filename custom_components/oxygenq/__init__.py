@@ -6,7 +6,8 @@ from pathlib import Path
 
 import voluptuous as vol
 
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components import panel_custom
+from homeassistant.components.frontend import add_extra_js_url, async_remove_panel
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, Platform
@@ -23,16 +24,21 @@ from .const import (
     CARD_URL,
     CONF_PERSON,
     DOMAIN,
+    PANEL_ICON,
+    PANEL_NAME,
+    PANEL_TITEL,
+    PANEL_URL,
     RE_TICKET,
     SERVICE_BEENDEN,
     SERVICE_UEBERNEHMEN,
     VERSION,
 )
 from .coordinator import ArztCoordinator
+from .einstellung import neuladen_ueberspringen
 from .notifier import ArztNotifier, user_id_von, wert
 from .praxen import Praxisverzeichnis
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.NUMBER]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -97,7 +103,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 CARD_URL,
                 str(Path(__file__).parent / "frontend" / "oxygenq-card.js"),
                 cache_headers=False,
-            )
+            ),
+            StaticPathConfig(
+                PANEL_URL,
+                str(Path(__file__).parent / "frontend" / "oxygenq-panel.js"),
+                cache_headers=False,
+            ),
         ]
     )
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
@@ -128,15 +139,42 @@ async def async_setup_entry(hass: HomeAssistant, entry: ArztConfigEntry) -> bool
     entry.runtime_data = ArztDaten(coordinator, notifier)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     notifier.starten()
+    await _seitenleiste(hass)
     entry.async_on_unload(notifier.stoppen)
     entry.async_on_unload(entry.add_update_listener(_neu_laden))
     return True
 
 
+async def _seitenleiste(hass: HomeAssistant) -> None:
+    """Eigene Seite "Wartezimmer" anmelden (einmalig, solange ein Eintrag geladen ist)."""
+    if hass.data.get(f"{DOMAIN}_panel"):
+        return
+    hass.data[f"{DOMAIN}_panel"] = True
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_NAME,
+        webcomponent_name="oxygenq-panel",
+        sidebar_title=PANEL_TITEL,
+        sidebar_icon=PANEL_ICON,
+        module_url=f"{PANEL_URL}?v={VERSION}",
+        require_admin=False,
+    )
+
+
 async def _neu_laden(hass: HomeAssistant, entry: ArztConfigEntry) -> None:
-    """Geänderte Einstellungen sofort übernehmen."""
+    """Geänderte Einstellungen sofort übernehmen (Schalter/Zahlen brauchen kein Neuladen)."""
+    if neuladen_ueberspringen(entry):
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ArztConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    andere = [
+        e
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.entry_id != entry.entry_id and e.state is ConfigEntryState.LOADED
+    ]
+    if ok and not andere and hass.data.pop(f"{DOMAIN}_panel", False):
+        async_remove_panel(hass, PANEL_NAME)
+    return ok

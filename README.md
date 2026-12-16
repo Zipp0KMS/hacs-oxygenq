@@ -15,7 +15,9 @@ Zeigt, wie viele Personen beim Arzt noch vor dir sind – für Praxen mit dem Au
 - **Erinnerung** beim Ankommen, falls noch keine Nummer gescannt ist
 - **Aufräumen**: Nummer wird beendet, wenn du die Praxis verlassen hast
 - **Teilen**: Link aus Kamera/Google Lens an die Home-Assistant-App teilen → wird übernommen
-- **Karte** mit eigenem QR-Scanner (wird automatisch geladen)
+- **Seite „Wartezimmer“** in der Seitenleiste – kein eigenes Dashboard nötig
+- **Karte** mit eigenem QR-Scanner, Praxis und Abstand, Einstellungen per Zahnrad; eine oder alle Personen (wird automatisch geladen)
+- **Schalter und Zahlen** für Erinnerung, Teilen, Leise, Vorwarnung und Losgehen – auch in eigenen Automationen nutzbar, ohne Neuladen
 - **Dienste** `oxygenq.uebernehmen` und `oxygenq.beenden`
 
 ## Installation
@@ -44,14 +46,22 @@ Ordner `custom_components/oxygenq` nach `/config/custom_components/` kopieren un
 ### Praxis zur Liste hinzufügen
 Die Liste steht in `custom_components/oxygenq/praxen.json` (Name, Adresse, Lage, Radius, optional `system_id`). Die `system_id` einer Praxis zeigt der Sensor als Attribut, sobald eine Wartenummer aktiv ist. Neue Praxen gern per Issue oder Pull Request melden.
 
+## Seite „Wartezimmer“
+
+Nach der Einrichtung erscheint in der Seitenleiste **Wartezimmer**. Dort stehen alle eingerichteten Personen untereinander (die eigene zuerst) – mit Scanner, Stand, Praxis, Abstand und Einstellungen. Ist kein Dashboard-Pfad eingetragen, öffnet ein Tipp auf die Benachrichtigung diese Seite.
+
 ## Karte
 
 ```yaml
 type: custom:oxygenq-card
-# entity: sensor.oxygen_q_max_personen_vor_mir   # optional, sonst angemeldeter Benutzer
+# entity: sensor.oxygen_q_max_personen_vor_mir   # eine bestimmte Person
+# alle: true                                      # alle Personen untereinander
+# einstellungen: false                            # Zahnrad ausblenden
 ```
 
-Mit `?scan=1` an der Dashboard-URL startet der Scanner sofort. Trage den Dashboard-Pfad in den Einstellungen ein, dann öffnet ein Tipp auf die Benachrichtigung die Karte. Der Scanner braucht Kamerazugriff (HA-App oder https); ohne BarcodeDetector wird jsQR von cdn.jsdelivr.net geladen.
+Ohne `entity`/`alle` zeigt die Karte die Person des angemeldeten Benutzers. Das Zahnrad öffnet Erinnerung, Teilen, Leise (an/aus) sowie Vorwarnung und Losgehen (in 5-Minuten-Schritten, „aus“ = 0).
+
+Mit `?scan=1` an der URL startet der Scanner sofort (für die eigene Person). Der Scanner braucht Kamerazugriff (HA-App oder https); ohne BarcodeDetector wird jsQR von cdn.jsdelivr.net geladen.
 
 ## Dienste
 

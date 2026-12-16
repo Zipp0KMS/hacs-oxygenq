@@ -85,7 +85,7 @@
           "aufraeumen_min": "Wartenummer beenden, wenn die Praxis so lange verlassen ist. 0 = aus.",
           "teilen": "An die Home-Assistant-App geteilten Oxygen.Q-Link automatisch übernehmen.",
           "kanal": "Android-Kanal der Live-Benachrichtigung.",
-          "dashboard_pfad": "z. B. /dashboard-arzt/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = keine Aktion.",
+          "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
           "farbe_warten": "Hex, z. B. #8AB4E8",
           "farbe_stunde": "Hex",
           "farbe_los": "Hex",
@@ -181,7 +181,7 @@
           "aufraeumen_min": "Wartenummer beenden, wenn die Praxis so lange verlassen ist. 0 = aus.",
           "teilen": "An die Home-Assistant-App geteilten Oxygen.Q-Link automatisch übernehmen.",
           "kanal": "Android-Kanal der Live-Benachrichtigung.",
-          "dashboard_pfad": "z. B. /dashboard-arzt/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = keine Aktion.",
+          "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
           "farbe_warten": "Hex, z. B. #8AB4E8",
           "farbe_stunde": "Hex",
           "farbe_los": "Hex",
@@ -214,6 +214,25 @@
     "binary_sensor": {
       "in_der_praxis": {
         "name": "In der Praxis"
+      }
+    },
+    "switch": {
+      "erinnerung": {
+        "name": "Erinnerung zum Scannen"
+      },
+      "teilen": {
+        "name": "Link per Teilen übernehmen"
+      },
+      "leise_in_zone": {
+        "name": "Leise in der Praxis"
+      }
+    },
+    "number": {
+      "vorwarnung_min": {
+        "name": "Vorwarnung"
+      },
+      "losgehen_min": {
+        "name": "Losgehen"
       }
     }
   },
