@@ -1,4 +1,4 @@
-"""Zahlenfelder für Einstellungen (Vorwarnung, Losgehen)."""
+"""Zahlenfelder für Einstellungen (Erste und Zweite Warnung)."""
 from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
@@ -12,9 +12,10 @@ from .einstellung import einstellung_setzen
 from .notifier import wert
 from .sensor import geraet
 
+# Option (gespeichert) -> (Entitätsschlüssel, Symbol)
 ZAHLEN = {
-    CONF_VORWARNUNG: "mdi:timer-sand",
-    CONF_LOSGEHEN: "mdi:walk",
+    CONF_VORWARNUNG: ("erste_warnung", "mdi:timer-sand"),
+    CONF_LOSGEHEN: ("zweite_warnung", "mdi:timer-alert-outline"),
 }
 
 
@@ -23,7 +24,7 @@ async def async_setup_entry(
     entry: ArztConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([Einstellzahl(entry, k, i) for k, i in ZAHLEN.items()])
+    async_add_entities([Einstellzahl(entry, k, n, i) for k, (n, i) in ZAHLEN.items()])
 
 
 class Einstellzahl(NumberEntity):
@@ -38,12 +39,12 @@ class Einstellzahl(NumberEntity):
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_mode = NumberMode.BOX
 
-    def __init__(self, entry: ArztConfigEntry, key: str, icon: str) -> None:
+    def __init__(self, entry: ArztConfigEntry, key: str, name: str, icon: str) -> None:
         self._entry = entry
         self._key = key
-        self._attr_translation_key = key
+        self._attr_translation_key = name
         self._attr_icon = icon
-        self._attr_unique_id = f"{entry.entry_id}_{key}"
+        self._attr_unique_id = f"{entry.entry_id}_{name}"
         self._attr_device_info = geraet(entry)
 
     @property

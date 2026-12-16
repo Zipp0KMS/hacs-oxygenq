@@ -33,7 +33,6 @@ from .const import (
     CONF_PRAXIS_MODUS,
     CONF_PRAXIS_NAME,
     CONF_RADIUS,
-    CONF_TEILEN,
     CONF_VORWARNUNG,
     CONF_ZONE,
     DEFAULTS,
@@ -93,7 +92,6 @@ def _einstellungen(hass: HomeAssistant, v: dict[str, Any]) -> dict:
         vol.Required(CONF_ERINNERUNG, default=d(CONF_ERINNERUNG)): selector.BooleanSelector(),
         vol.Required(CONF_ERINNERUNG_MIN, default=d(CONF_ERINNERUNG_MIN)): _zahl(60),
         vol.Required(CONF_AUFRAEUMEN_MIN, default=d(CONF_AUFRAEUMEN_MIN)): _zahl(240),
-        vol.Required(CONF_TEILEN, default=d(CONF_TEILEN)): selector.BooleanSelector(),
         vol.Required(CONF_KANAL, default=d(CONF_KANAL)): selector.TextSelector(),
         vol.Optional(CONF_PFAD, description={"suggested_value": d(CONF_PFAD)}): selector.TextSelector(),
     }

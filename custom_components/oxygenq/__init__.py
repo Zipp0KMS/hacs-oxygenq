@@ -143,12 +143,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ArztConfigEntry) -> bool
         await coordinator.async_refresh()
     notifier = ArztNotifier(hass, entry, coordinator, hass.data[DOMAIN])
     entry.runtime_data = ArztDaten(coordinator, notifier)
+    _alte_entitaeten_entfernen(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     notifier.starten()
     await _seitenleiste(hass)
     entry.async_on_unload(notifier.stoppen)
     entry.async_on_unload(entry.add_update_listener(_neu_laden))
     return True
+
+
+def _alte_entitaeten_entfernen(hass: HomeAssistant, entry: ArztConfigEntry) -> None:
+    """Ab 0.3.2: Teilen entfällt, Warnungen heißen Erste/Zweite Warnung (neue Entitäts-IDs)."""
+    reg = er.async_get(hass)
+    for plattform, alt in (("switch", "teilen"), ("number", "vorwarnung_min"), ("number", "losgehen_min")):
+        if eid := reg.async_get_entity_id(plattform, DOMAIN, f"{entry.entry_id}_{alt}"):
+            reg.async_remove(eid)
 
 
 async def _seitenleiste(hass: HomeAssistant) -> None:

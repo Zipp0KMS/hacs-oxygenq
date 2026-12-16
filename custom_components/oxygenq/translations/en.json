@@ -55,19 +55,18 @@
         "title": "Notification",
         "data": {
           "notify_service": "Notify service",
-          "vorwarnung_min": "Early warning (minutes before)",
-          "losgehen_min": "Time to leave (minutes before)",
+          "vorwarnung_min": "First warning (minutes before)",
+          "losgehen_min": "Second warning (minutes before)",
           "personen_ersatz": "Leave without ETA (people)",
           "leise_in_zone": "Quiet at the practice",
           "erinnerung": "Reminder on arrival",
           "erinnerung_min": "Reminder after (minutes)",
           "aufraeumen_min": "Cleanup after leaving (minutes)",
-          "teilen": "Accept shared link",
           "kanal": "Notification channel",
           "dashboard_pfad": "Dashboard path with the card",
           "farbe_warten": "Colour: waiting",
-          "farbe_stunde": "Colour: early warning",
-          "farbe_los": "Colour: time to go",
+          "farbe_stunde": "Colour: first warning",
+          "farbe_los": "Colour: second warning",
           "farbe_naechster": "Colour: next",
           "farbe_dran": "Colour: your turn"
         },
@@ -85,7 +84,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "First and second warning: a phone alert when you probably still have about this many minutes to wait. Useful if you leave the practice while waiting and want to be back in time. 0 = off. With “Quiet in the practice” both stay silent while you are in the practice."
       }
     },
     "error": {
@@ -145,19 +145,18 @@
         "title": "Notification",
         "data": {
           "notify_service": "Notify service",
-          "vorwarnung_min": "Early warning (minutes before)",
-          "losgehen_min": "Time to leave (minutes before)",
+          "vorwarnung_min": "First warning (minutes before)",
+          "losgehen_min": "Second warning (minutes before)",
           "personen_ersatz": "Leave without ETA (people)",
           "leise_in_zone": "Quiet at the practice",
           "erinnerung": "Reminder on arrival",
           "erinnerung_min": "Reminder after (minutes)",
           "aufraeumen_min": "Cleanup after leaving (minutes)",
-          "teilen": "Accept shared link",
           "kanal": "Notification channel",
           "dashboard_pfad": "Dashboard path with the card",
           "farbe_warten": "Colour: waiting",
-          "farbe_stunde": "Colour: early warning",
-          "farbe_los": "Colour: time to go",
+          "farbe_stunde": "Colour: first warning",
+          "farbe_los": "Colour: second warning",
           "farbe_naechster": "Colour: next",
           "farbe_dran": "Colour: your turn"
         },
@@ -175,7 +174,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "First and second warning: a phone alert when you probably still have about this many minutes to wait. Useful if you leave the practice while waiting and want to be back in time. 0 = off. With “Quiet in the practice” both stay silent while you are in the practice."
       },
       "init": {
         "title": "Oxygen.Q",
@@ -197,6 +197,12 @@
     "sensor": {
       "personen_vor_mir": {
         "name": "People ahead"
+      },
+      "wartezeit": {
+        "name": "Waiting time"
+      },
+      "behandlungszimmer": {
+        "name": "Treatment room"
       }
     },
     "binary_sensor": {
@@ -208,19 +214,16 @@
       "erinnerung": {
         "name": "Scan reminder"
       },
-      "teilen": {
-        "name": "Accept shared link"
-      },
       "leise_in_zone": {
         "name": "Silent at the practice"
       }
     },
     "number": {
-      "vorwarnung_min": {
-        "name": "Early warning"
+      "erste_warnung": {
+        "name": "First warning"
       },
-      "losgehen_min": {
-        "name": "Time to leave"
+      "zweite_warnung": {
+        "name": "Second warning"
       }
     }
   },

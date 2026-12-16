@@ -58,32 +58,30 @@
         "title": "Benachrichtigung",
         "data": {
           "notify_service": "Benachrichtigungsdienst",
-          "vorwarnung_min": "Vorwarnung (Minuten vorher)",
-          "losgehen_min": "Losgehen (Minuten vorher)",
-          "personen_ersatz": "Losgehen ohne Restzeit (Personen)",
+          "vorwarnung_min": "Erste Warnung (Minuten vorher)",
+          "losgehen_min": "Zweite Warnung (Minuten vorher)",
+          "personen_ersatz": "Warnung ohne Restzeit (Personen)",
           "leise_in_zone": "Leise in der Praxis",
           "erinnerung": "Erinnerung beim Ankommen",
           "erinnerung_min": "Erinnerung nach (Minuten)",
           "aufraeumen_min": "Aufräumen nach Verlassen (Minuten)",
-          "teilen": "Link per Teilen übernehmen",
           "kanal": "Benachrichtigungskanal",
           "dashboard_pfad": "Dashboard-Pfad mit der Karte",
           "farbe_warten": "Farbe: Warten",
-          "farbe_stunde": "Farbe: Vorwarnung",
-          "farbe_los": "Farbe: Losgehen",
+          "farbe_stunde": "Farbe: Erste Warnung",
+          "farbe_los": "Farbe: Zweite Warnung",
           "farbe_naechster": "Farbe: Als Nächstes",
           "farbe_dran": "Farbe: Dran"
         },
         "data_description": {
           "notify_service": "Handy, das die Live-Benachrichtigung bekommt (notify.mobile_app_…).",
-          "vorwarnung_min": "Hinweis „Bald dran“ bei dieser Restzeit. 0 = aus.",
-          "losgehen_min": "Hinweis „Zeit loszugehen“ bei dieser Restzeit. 0 = aus.",
+          "vorwarnung_min": "Früher Hinweis, z. B. 60 = eine Stunde vorher. 0 = aus.",
+          "losgehen_min": "Später Hinweis, z. B. 30 = Zeit, sich auf den Rückweg zu machen. 0 = aus.",
           "personen_ersatz": "Solange noch keine Zeit pro Patient bekannt ist: Hinweis, wenn weniger als so viele vor dir sind. 0 = aus.",
-          "leise_in_zone": "Im Radius der Praxis kein Vorwarn-/Losgeh-Alarm, nur leises Zählen. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
+          "leise_in_zone": "Im Radius der Praxis klingeln Erste und Zweite Warnung nicht, die Anzeige zählt leise weiter. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
           "erinnerung": "In der Praxis ohne Wartenummer ans Scannen erinnern.",
           "erinnerung_min": "So lange in der Praxis, bevor erinnert wird.",
           "aufraeumen_min": "Wartenummer beenden, wenn die Praxis so lange verlassen ist. 0 = aus.",
-          "teilen": "An die Home-Assistant-App geteilten Oxygen.Q-Link automatisch übernehmen.",
           "kanal": "Android-Kanal der Live-Benachrichtigung.",
           "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
           "farbe_warten": "Hex, z. B. #8AB4E8",
@@ -91,7 +89,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "Erste und Zweite Warnung: Hinweis aufs Handy, wenn du voraussichtlich noch so viele Minuten warten musst. Praktisch, wenn du die Praxis während der Wartezeit verlässt (z. B. Einkaufen, Spazieren, im Auto warten) und rechtzeitig zurück sein willst. 0 = aus. Mit „Leise in der Praxis“ bleiben beide still, solange du in der Praxis bist."
       }
     },
     "error": {
@@ -154,32 +153,30 @@
         "title": "Benachrichtigung",
         "data": {
           "notify_service": "Benachrichtigungsdienst",
-          "vorwarnung_min": "Vorwarnung (Minuten vorher)",
-          "losgehen_min": "Losgehen (Minuten vorher)",
-          "personen_ersatz": "Losgehen ohne Restzeit (Personen)",
+          "vorwarnung_min": "Erste Warnung (Minuten vorher)",
+          "losgehen_min": "Zweite Warnung (Minuten vorher)",
+          "personen_ersatz": "Warnung ohne Restzeit (Personen)",
           "leise_in_zone": "Leise in der Praxis",
           "erinnerung": "Erinnerung beim Ankommen",
           "erinnerung_min": "Erinnerung nach (Minuten)",
           "aufraeumen_min": "Aufräumen nach Verlassen (Minuten)",
-          "teilen": "Link per Teilen übernehmen",
           "kanal": "Benachrichtigungskanal",
           "dashboard_pfad": "Dashboard-Pfad mit der Karte",
           "farbe_warten": "Farbe: Warten",
-          "farbe_stunde": "Farbe: Vorwarnung",
-          "farbe_los": "Farbe: Losgehen",
+          "farbe_stunde": "Farbe: Erste Warnung",
+          "farbe_los": "Farbe: Zweite Warnung",
           "farbe_naechster": "Farbe: Als Nächstes",
           "farbe_dran": "Farbe: Dran"
         },
         "data_description": {
           "notify_service": "Handy, das die Live-Benachrichtigung bekommt (notify.mobile_app_…).",
-          "vorwarnung_min": "Hinweis „Bald dran“ bei dieser Restzeit. 0 = aus.",
-          "losgehen_min": "Hinweis „Zeit loszugehen“ bei dieser Restzeit. 0 = aus.",
+          "vorwarnung_min": "Früher Hinweis, z. B. 60 = eine Stunde vorher. 0 = aus.",
+          "losgehen_min": "Später Hinweis, z. B. 30 = Zeit, sich auf den Rückweg zu machen. 0 = aus.",
           "personen_ersatz": "Solange noch keine Zeit pro Patient bekannt ist: Hinweis, wenn weniger als so viele vor dir sind. 0 = aus.",
-          "leise_in_zone": "Im Radius der Praxis kein Vorwarn-/Losgeh-Alarm, nur leises Zählen. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
+          "leise_in_zone": "Im Radius der Praxis klingeln Erste und Zweite Warnung nicht, die Anzeige zählt leise weiter. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
           "erinnerung": "In der Praxis ohne Wartenummer ans Scannen erinnern.",
           "erinnerung_min": "So lange in der Praxis, bevor erinnert wird.",
           "aufraeumen_min": "Wartenummer beenden, wenn die Praxis so lange verlassen ist. 0 = aus.",
-          "teilen": "An die Home-Assistant-App geteilten Oxygen.Q-Link automatisch übernehmen.",
           "kanal": "Android-Kanal der Live-Benachrichtigung.",
           "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
           "farbe_warten": "Hex, z. B. #8AB4E8",
@@ -187,7 +184,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "Erste und Zweite Warnung: Hinweis aufs Handy, wenn du voraussichtlich noch so viele Minuten warten musst. Praktisch, wenn du die Praxis während der Wartezeit verlässt (z. B. Einkaufen, Spazieren, im Auto warten) und rechtzeitig zurück sein willst. 0 = aus. Mit „Leise in der Praxis“ bleiben beide still, solange du in der Praxis bist."
       },
       "init": {
         "title": "Oxygen.Q",
@@ -209,6 +207,12 @@
     "sensor": {
       "personen_vor_mir": {
         "name": "Personen vor mir"
+      },
+      "wartezeit": {
+        "name": "Wartezeit"
+      },
+      "behandlungszimmer": {
+        "name": "Behandlungszimmer"
       }
     },
     "binary_sensor": {
@@ -220,19 +224,16 @@
       "erinnerung": {
         "name": "Erinnerung zum Scannen"
       },
-      "teilen": {
-        "name": "Link per Teilen übernehmen"
-      },
       "leise_in_zone": {
         "name": "Leise in der Praxis"
       }
     },
     "number": {
-      "vorwarnung_min": {
-        "name": "Vorwarnung"
+      "erste_warnung": {
+        "name": "Erste Warnung"
       },
-      "losgehen_min": {
-        "name": "Losgehen"
+      "zweite_warnung": {
+        "name": "Zweite Warnung"
       }
     }
   },

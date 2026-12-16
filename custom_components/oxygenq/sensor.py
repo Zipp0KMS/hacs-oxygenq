@@ -1,16 +1,19 @@
-"""Sensor "Personen vor mir"."""
+"""Sensoren "Personen vor mir", "Wartezeit" und "Behandlungszimmer"."""
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from . import ArztConfigEntry
-from .const import CONF_LOSGEHEN, CONF_PERSON, DOMAIN, VERSION
+from .const import CONF_LOSGEHEN, CONF_PERSON, CONF_VORWARNUNG, DOMAIN, VERSION
 from .coordinator import ArztCoordinator
 from .notifier import user_id_von, wert
 
@@ -32,7 +35,8 @@ async def async_setup_entry(
     entry: ArztConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([PersonenVorMir(entry.runtime_data.coordinator, entry)])
+    c = entry.runtime_data.coordinator
+    async_add_entities([PersonenVorMir(c, entry), Wartezeit(c, entry), Behandlungszimmer(c, entry)])
 
 
 class PersonenVorMir(CoordinatorEntity[ArztCoordinator], SensorEntity):
@@ -78,7 +82,69 @@ class PersonenVorMir(CoordinatorEntity[ArztCoordinator], SensorEntity):
             "room": d.get("room"),
             "minutes_per_patient": d.get("minutes_per_patient"),
             "eta_minutes": d.get("eta_minutes"),
-            "losgehen_min": wert(self._entry, CONF_LOSGEHEN),
+            "warnung_1_min": wert(self._entry, CONF_VORWARNUNG),
+            "warnung_2_min": wert(self._entry, CONF_LOSGEHEN),
             "system_id": self.coordinator.system_id,
             "praxis": (self._entry.runtime_data.notifier.ort() or {}).get("name"),
         }
+
+
+class _Zusatz(CoordinatorEntity[ArztCoordinator], SensorEntity):
+    """Gemeinsame Basis für Wartezeit und Behandlungszimmer."""
+
+    _attr_has_entity_name = True
+    _schluessel = ""
+
+    def __init__(self, coordinator: ArztCoordinator, entry: ArztConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._entry = entry
+        self._attr_translation_key = self._schluessel
+        self._attr_unique_id = f"{entry.entry_id}_{self._schluessel}"
+        self._attr_device_info = geraet(entry)
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.link is None or super().available
+
+
+class Wartezeit(_Zusatz):
+    """Geschätzte Minuten bis zum Aufruf (0 = aufgerufen, leer = keine Schätzung)."""
+
+    _schluessel = "wartezeit"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:timer-sand"
+
+    @property
+    def native_value(self) -> int | None:
+        d = self.coordinator.data
+        if not d:
+            return None
+        if d.get("state") == "called":
+            return 0
+        eta = d.get("eta_minutes")
+        return None if eta is None else int(eta)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        d = self.coordinator.data or {}
+        eta = d.get("eta_minutes")
+        um = None
+        if eta is not None and d.get("state") != "called":
+            um = (dt_util.now() + timedelta(minutes=int(eta))).strftime("%H:%M")
+        return {"dran_um": um, "minuten_pro_patient": d.get("minutes_per_patient")}
+
+
+class Behandlungszimmer(_Zusatz):
+    """Zimmer, in das man nach dem Aufruf gehen soll."""
+
+    _schluessel = "behandlungszimmer"
+    _attr_icon = "mdi:door-open"
+
+    @property
+    def native_value(self) -> str | None:
+        d = self.coordinator.data
+        if not d or d.get("state") != "called":
+            return None
+        return d.get("room") or None

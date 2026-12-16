@@ -55,28 +55,27 @@
         "title": "Notification",
         "data": {
           "notify_service": "Notify service",
-          "vorwarnung_min": "Early warning (minutes before)",
-          "losgehen_min": "Time to leave (minutes before)",
-          "personen_ersatz": "Leave without ETA (people)",
+          "vorwarnung_min": "Erste Warnung (Minuten vorher)",
+          "losgehen_min": "Zweite Warnung (Minuten vorher)",
+          "personen_ersatz": "Warnung ohne Restzeit (Personen)",
           "leise_in_zone": "Quiet at the practice",
           "erinnerung": "Reminder on arrival",
           "erinnerung_min": "Reminder after (minutes)",
           "aufraeumen_min": "Cleanup after leaving (minutes)",
-          "teilen": "Accept shared link",
           "kanal": "Notification channel",
           "dashboard_pfad": "Dashboard path with the card",
           "farbe_warten": "Colour: waiting",
-          "farbe_stunde": "Colour: early warning",
-          "farbe_los": "Colour: time to go",
+          "farbe_stunde": "Farbe: Erste Warnung",
+          "farbe_los": "Farbe: Zweite Warnung",
           "farbe_naechster": "Colour: next",
           "farbe_dran": "Colour: your turn"
         },
         "data_description": {
           "notify_service": "Phone that receives the live notification.",
-          "vorwarnung_min": "0 = off.",
-          "losgehen_min": "0 = off.",
+          "vorwarnung_min": "Früher Hinweis, z. B. 60 = eine Stunde vorher. 0 = aus.",
+          "losgehen_min": "Später Hinweis, z. B. 30 = Zeit, sich auf den Rückweg zu machen. 0 = aus.",
           "personen_ersatz": "Used while no time per patient is known. 0 = off.",
-          "leise_in_zone": "Inside the radius only silent counting.",
+          "leise_in_zone": "Im Radius der Praxis klingeln Erste und Zweite Warnung nicht, die Anzeige zählt leise weiter. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
           "erinnerung": "Remind to scan at the practice without a ticket.",
           "aufraeumen_min": "0 = off.",
           "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
@@ -85,7 +84,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "Erste und Zweite Warnung: Hinweis aufs Handy, wenn du voraussichtlich noch so viele Minuten warten musst. Praktisch, wenn du die Praxis während der Wartezeit verlässt (z. B. Einkaufen, Spazieren, im Auto warten) und rechtzeitig zurück sein willst. 0 = aus. Mit „Leise in der Praxis“ bleiben beide still, solange du in der Praxis bist."
       }
     },
     "error": {
@@ -145,28 +145,27 @@
         "title": "Notification",
         "data": {
           "notify_service": "Notify service",
-          "vorwarnung_min": "Early warning (minutes before)",
-          "losgehen_min": "Time to leave (minutes before)",
-          "personen_ersatz": "Leave without ETA (people)",
+          "vorwarnung_min": "Erste Warnung (Minuten vorher)",
+          "losgehen_min": "Zweite Warnung (Minuten vorher)",
+          "personen_ersatz": "Warnung ohne Restzeit (Personen)",
           "leise_in_zone": "Quiet at the practice",
           "erinnerung": "Reminder on arrival",
           "erinnerung_min": "Reminder after (minutes)",
           "aufraeumen_min": "Cleanup after leaving (minutes)",
-          "teilen": "Accept shared link",
           "kanal": "Notification channel",
           "dashboard_pfad": "Dashboard path with the card",
           "farbe_warten": "Colour: waiting",
-          "farbe_stunde": "Colour: early warning",
-          "farbe_los": "Colour: time to go",
+          "farbe_stunde": "Farbe: Erste Warnung",
+          "farbe_los": "Farbe: Zweite Warnung",
           "farbe_naechster": "Colour: next",
           "farbe_dran": "Colour: your turn"
         },
         "data_description": {
           "notify_service": "Phone that receives the live notification.",
-          "vorwarnung_min": "0 = off.",
-          "losgehen_min": "0 = off.",
+          "vorwarnung_min": "Früher Hinweis, z. B. 60 = eine Stunde vorher. 0 = aus.",
+          "losgehen_min": "Später Hinweis, z. B. 30 = Zeit, sich auf den Rückweg zu machen. 0 = aus.",
           "personen_ersatz": "Used while no time per patient is known. 0 = off.",
-          "leise_in_zone": "Inside the radius only silent counting.",
+          "leise_in_zone": "Im Radius der Praxis klingeln Erste und Zweite Warnung nicht, die Anzeige zählt leise weiter. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
           "erinnerung": "Remind to scan at the practice without a ticket.",
           "aufraeumen_min": "0 = off.",
           "dashboard_pfad": "z. B. /arzt-wartenummer/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = Seite „Wartezimmer“ in der Seitenleiste.",
@@ -175,7 +174,8 @@
           "farbe_los": "Hex",
           "farbe_naechster": "Hex",
           "farbe_dran": "Hex"
-        }
+        },
+        "description": "Erste und Zweite Warnung: Hinweis aufs Handy, wenn du voraussichtlich noch so viele Minuten warten musst. Praktisch, wenn du die Praxis während der Wartezeit verlässt (z. B. Einkaufen, Spazieren, im Auto warten) und rechtzeitig zurück sein willst. 0 = aus. Mit „Leise in der Praxis“ bleiben beide still, solange du in der Praxis bist."
       },
       "init": {
         "title": "Oxygen.Q",
@@ -197,6 +197,12 @@
     "sensor": {
       "personen_vor_mir": {
         "name": "People ahead"
+      },
+      "wartezeit": {
+        "name": "Wartezeit"
+      },
+      "behandlungszimmer": {
+        "name": "Behandlungszimmer"
       }
     },
     "binary_sensor": {
@@ -208,19 +214,16 @@
       "erinnerung": {
         "name": "Erinnerung zum Scannen"
       },
-      "teilen": {
-        "name": "Link per Teilen übernehmen"
-      },
       "leise_in_zone": {
         "name": "Leise in der Praxis"
       }
     },
     "number": {
-      "vorwarnung_min": {
-        "name": "Vorwarnung"
+      "erste_warnung": {
+        "name": "Erste Warnung"
       },
-      "losgehen_min": {
-        "name": "Losgehen"
+      "zweite_warnung": {
+        "name": "Zweite Warnung"
       }
     }
   },

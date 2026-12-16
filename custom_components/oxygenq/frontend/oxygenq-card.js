@@ -13,12 +13,11 @@ const uhr = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-d
 const km = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
 const SCHALTER = [
   ["erinnerung", "Erinnerung", "mdi:bell-ring-outline"],
-  ["teilen", "Teilen", "mdi:share-variant-outline"],
   ["leise_in_zone", "Leise", "mdi:volume-off"],
 ];
 const ZAHLEN = [
-  ["vorwarnung_min", "Vorwarnung"],
-  ["losgehen_min", "Losgehen"],
+  ["erste_warnung", "Erste Warnung"],
+  ["zweite_warnung", "Zweite Warnung"],
 ];
 
 function oxygenqSensoren(hass) {
@@ -107,6 +106,7 @@ class OxygenqPerson extends HTMLElement {
         .sch ha-icon { --mdc-icon-size: 18px; }
         .sch.an { background: color-mix(in srgb, var(--arzt-primary) 22%, var(--card-background-color, #fff)); color: var(--primary-text-color); }
         .stepper { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .hinweis { margin-top: 10px; font-size: 12px; line-height: 1.4; color: var(--secondary-text-color); }
         .step { border-radius: 16px; padding: 8px 10px; background: var(--card-background-color, #fff); }
         .step .reihe { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
         .step button { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; font-size: 18px; line-height: 1; background: color-mix(in srgb, var(--arzt-primary) 14%, transparent); color: var(--arzt-primary); font-family: inherit; }
@@ -128,22 +128,21 @@ class OxygenqPerson extends HTMLElement {
           <div class="zahl"><div class="label">Dran ca.</div><div class="wert" id="dran"></div><div class="klein" id="dranMin"></div></div>
         </div>
         <div class="chips" id="chips"></div>
-        <div class="leer" id="leer" hidden>Keine aktive Wartenummer. QR-Code auf dem Wartezettel scannen oder den Link an die Home-Assistant-App teilen.</div>
+        <div class="leer" id="leer" hidden>Keine aktive Wartenummer. QR-Code auf dem Wartezettel scannen.</div>
         <button class="knopf" id="scan"><ha-icon icon="mdi:qrcode-scan"></ha-icon><span>QR-Code scannen</span></button>
         <div class="zeile">
-          <button class="neben" id="clip"><ha-icon icon="mdi:link-variant"></ha-icon><span>Link einfügen</span></button>
           <button class="neben warn" id="ende" hidden><ha-icon icon="mdi:close-circle-outline"></ha-icon><span>Beenden</span></button>
         </div>
         <div class="einst" id="einst" hidden>
           <div class="schalter" id="schalter"></div>
           <div class="stepper" id="stepper"></div>
+          <div class="hinweis">Erste und Zweite Warnung melden sich, wenn du voraussichtlich noch so viele Minuten warten musst – praktisch, wenn du die Praxis während der Wartezeit verlässt und rechtzeitig zurück sein willst. „Aus“ = keine Warnung. Mit „Leise“ bleiben beide still, solange du in der Praxis bist.</div>
         </div>
         <div class="meldung" id="meldung"></div>
       </ha-card>`;
     const $ = (id) => this.shadowRoot.getElementById(id);
     $("scan").addEventListener("click", () => this._scan());
     $("ende").addEventListener("click", () => this._beenden());
-    $("clip").addEventListener("click", () => this._ausZwischenablage());
     $("zahn").addEventListener("click", () => {
       this._offen = !this._offen;
       this._render();
@@ -173,11 +172,11 @@ class OxygenqPerson extends HTMLElement {
     const s = id ? this._hass.states[id] : undefined;
     if (!s) {
       $("unter").textContent = "Für diesen Benutzer ist keine Wartenummer eingerichtet.";
-      for (const k of ["zahlen", "leer", "ende", "einst", "zahn", "scan", "clip"]) $(k).hidden = true;
+      for (const k of ["zahlen", "leer", "ende", "einst", "zahn", "scan"]) $(k).hidden = true;
       $("chips").innerHTML = "";
       return;
     }
-    for (const k of ["scan", "clip"]) $(k).hidden = false;
+    $("scan").hidden = false;
     const a = s.attributes;
     const verw = this._verwandte();
     const name = (a.person && this._hass.states[a.person] && this._hass.states[a.person].attributes.friendly_name) || "Oxygen.Q";
@@ -218,11 +217,11 @@ class OxygenqPerson extends HTMLElement {
         $("dran").textContent = "–";
         $("dranMin").textContent = "";
       }
-      const los = Number(a.losgehen_min || 0);
+      const los = Number(a.warnung_2_min || 0);
       if (a.state === "called") {
         chips.push([PASTELL.praxis, "mdi:bell-check-outline", a.room ? `Aufgerufen · ${a.room}` : "Aufgerufen"]);
       } else if (a.eta_minutes != null && los > 0 && a.eta_minutes <= los) {
-        chips.push([PASTELL.bald, "mdi:walk", "Zeit loszugehen"]);
+        chips.push([PASTELL.bald, "mdi:timer-alert-outline", "Bald dran"]);
       } else {
         const mpp = a.minutes_per_patient != null ? `${String(a.minutes_per_patient).replace(".", ",")} Min. pro Patient` : "Schätzung folgt";
         chips.push([PASTELL.info, "mdi:information-outline", mpp]);
@@ -280,16 +279,6 @@ class OxygenqPerson extends HTMLElement {
   _meldung(t) {
     const el = this.shadowRoot && this.shadowRoot.getElementById("meldung");
     if (el) el.textContent = t || "";
-  }
-
-  async _ausZwischenablage() {
-    let url = "";
-    try {
-      url = await navigator.clipboard.readText();
-    } catch (e) {
-      url = window.prompt("Link der Wartenummer einfügen:") || "";
-    }
-    if (url) this._uebernehmen(url.trim());
   }
 
   async _uebernehmen(url) {

@@ -6,7 +6,7 @@ import re
 
 DOMAIN = "oxygenq"
 LOGGER = logging.getLogger(__package__)
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 NAME = "Oxygen.Q Warteschlange"
 
 WS_URL = "wss://public.oxygenq.com/websocket"
@@ -51,7 +51,6 @@ CONF_LEISE = "leise_in_zone"
 CONF_ERINNERUNG = "erinnerung"
 CONF_ERINNERUNG_MIN = "erinnerung_min"
 CONF_AUFRAEUMEN_MIN = "aufraeumen_min"
-CONF_TEILEN = "teilen"
 CONF_KANAL = "kanal"
 CONF_PFAD = "dashboard_pfad"
 CONF_FARBE_WARTEN = "farbe_warten"
@@ -68,7 +67,6 @@ DEFAULTS: dict[str, object] = {
     CONF_ERINNERUNG: True,
     CONF_ERINNERUNG_MIN: 2,
     CONF_AUFRAEUMEN_MIN: 10,
-    CONF_TEILEN: True,
     CONF_KANAL: "Arzt Live",
     CONF_PFAD: "",
     CONF_FARBE_WARTEN: "#8AB4E8",

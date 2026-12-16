@@ -12,14 +12,15 @@ Zeigt, wie viele Personen beim Arzt noch vor dir sind – für Praxen mit dem Au
 - **Binärsensor „In der Praxis“**: eigener Bereich um die gewählte Praxis (Radius einstellbar), Abstand als Attribut
 - **Praxisauswahl**: aus der mitgelieferten Liste, automatisch aus der Wartenummer, vorhandene HA-Zone, Adresse (OpenStreetMap) oder Punkt auf der Karte
 - **Abfrage nur bei aktiver Nummer**: alle 60 s, bei höchstens 1 Person vor dir alle 5 s
-- **Live-Benachrichtigung** (Android, Companion-App) mit Phasen und Farben: Warten → Bald dran → Zeit loszugehen → Als Nächstes → Dran (mit Raum); klingelt nur, wenn es dringender wird; Fortschrittsbalken
-- **Leise in der Praxis**: dort nur „Als Nächstes“ und „Dran“ mit Ton
+- **Live-Benachrichtigung** (Android, Companion-App) mit Phasen und Farben: Warten → Erste Warnung → Zweite Warnung → Als Nächstes → Dran (mit Raum); klingelt nur, wenn es dringender wird; Fortschrittsbalken
+- **Erste und Zweite Warnung** (Minuten vorher, z. B. 60 und 30): praktisch, wenn du die Praxis während der Wartezeit verlässt (Einkaufen, Spazieren, im Auto warten) und rechtzeitig zurück sein willst; 0 = aus
+- **Leise in der Praxis**: dort klingeln die Warnungen nicht, nur „Als Nächstes“ und „Dran“ mit Ton
+- **Sensoren „Wartezeit“** (Minuten bis zum Aufruf, Attribut `dran_um`) und **„Behandlungszimmer“** (nach dem Aufruf)
 - **Erinnerung** beim Ankommen, falls noch keine Nummer gescannt ist
 - **Aufräumen**: Nummer wird beendet, wenn du die Praxis verlassen hast
-- **Teilen**: Link aus Kamera/Google Lens an die Home-Assistant-App teilen → wird übernommen
 - **Seite „Wartezimmer“** in der Seitenleiste – kein eigenes Dashboard nötig
 - **Karte** mit eigenem QR-Scanner, Praxis und Abstand, Einstellungen per Zahnrad; eine oder alle Personen (wird automatisch geladen)
-- **Schalter und Zahlen** für Erinnerung, Teilen, Leise, Vorwarnung und Losgehen – auch in eigenen Automationen nutzbar, ohne Neuladen
+- **Schalter und Zahlen** für Erinnerung, Leise, Erste und Zweite Warnung – auch in eigenen Automationen nutzbar, ohne Neuladen
 - **Dienste** `oxygenq.uebernehmen` und `oxygenq.beenden`
 
 ## Installation
@@ -34,14 +35,14 @@ Ordner `custom_components/oxygenq` nach `/config/custom_components/` kopieren un
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Oxygen.Q Warteschlange.* Eine Einrichtung **je Person**:
 
-1. **Person** – braucht einen HA-Benutzer (Karte und Teilen erkennen darüber die Person)
+1. **Person** – braucht einen HA-Benutzer (die Karte erkennt darüber die Person)
 2. **Praxis** und **Radius**
    - *Praxis aus der Liste* – Lage und Radius sind hinterlegt
    - *Automatisch aus der Wartenummer* – nach dem ersten Scan wird die Praxis erkannt; ist sie unbekannt, erscheint ein Hinweis, einmal die Adresse einzutragen. Danach kennt die Integration die Praxis für alle Personen
    - *Vorhandene Zone* – Lage und Radius aus der Zone
    - *Adresse eingeben* – Suche über OpenStreetMap, danach Lage und Radius auf der Karte prüfen
    - *Punkt auf der Karte* – Lage und Radius direkt wählen
-3. **Benachrichtigung** – Handy (`notify.mobile_app_…`), Vorwarnung/Losgehen in Minuten (0 = aus), Ersatz-Personenzahl, Leise, Erinnerung, Aufräumen, Teilen, Kanal, Dashboard-Pfad, Farben
+3. **Benachrichtigung** – Handy (`notify.mobile_app_…`), Erste/Zweite Warnung in Minuten (0 = aus), Ersatz-Personenzahl, Leise, Erinnerung, Aufräumen, Kanal, Dashboard-Pfad, Farben
 
 **Alles außer der Person** lässt sich später unter *Konfigurieren* ändern (*Praxis ändern* bzw. *Benachrichtigung und Zeiten*); die Änderung gilt sofort.
 
@@ -61,7 +62,7 @@ type: custom:oxygenq-card
 # einstellungen: false                            # Zahnrad ausblenden
 ```
 
-Ohne `entity`/`alle` zeigt die Karte die Person des angemeldeten Benutzers. Das Zahnrad öffnet Erinnerung, Teilen, Leise (an/aus) sowie Vorwarnung und Losgehen (in 5-Minuten-Schritten, „aus“ = 0).
+Ohne `entity`/`alle` zeigt die Karte die Person des angemeldeten Benutzers. Das Zahnrad öffnet Erinnerung, Leise (an/aus) sowie Erste und Zweite Warnung (in 5-Minuten-Schritten, „aus“ = 0).
 
 Mit `?scan=1` an der URL startet der Scanner sofort (für die eigene Person). Der Scanner braucht Kamerazugriff (HA-App oder https); ohne BarcodeDetector wird jsQR von cdn.jsdelivr.net geladen.
 

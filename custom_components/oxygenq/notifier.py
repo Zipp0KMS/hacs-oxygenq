@@ -1,4 +1,4 @@
-"""Live-Benachrichtigung, Praxis-Geofence, Erinnerung, Aufräumen und Teilen-Empfang."""
+"""Live-Benachrichtigung, Praxis-Geofence, Erinnerung und Aufräumen."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -28,7 +28,6 @@ from .const import (
     CONF_PERSON,
     CONF_PERSONEN_ERSATZ,
     CONF_PFAD,
-    CONF_TEILEN,
     CONF_LAT,
     CONF_LON,
     CONF_PRAXIS_ID,
@@ -48,7 +47,6 @@ from .const import (
     NAME,
     RADIUS_STANDARD,
     RANG,
-    RE_TICKET,
 )
 from .coordinator import ArztCoordinator
 from .praxen import Praxisverzeichnis
@@ -167,8 +165,6 @@ class ArztNotifier:
         self._unsubs.append(self.c.async_add_listener(self._bei_daten))
         self._war_in_zone = self._in_zone()
         self._unsubs.append(async_track_state_change_event(self.hass, self.tracker(), self._bei_zone))
-        # Immer horchen – der Schalter "Teilen" wird beim Ereignis geprüft (änderbar ohne Neuladen)
-        self._unsubs.append(self.hass.bus.async_listen("mobile_app.share", self._bei_teilen))
 
     def stoppen(self) -> None:
         for u in self._unsubs:
@@ -267,11 +263,11 @@ class ArztNotifier:
         elif phase == "naechster":
             titel = "⏳ Du bist als Nächstes dran"
             chip = "gleich"
-        elif phase == "los":
-            titel = f"🚶 Zeit loszugehen – noch {n} vor dir"
-            chip = f"noch {n}"
-        elif phase == "stunde":
-            titel = f"⏰ Bald dran – noch {n} vor dir"
+        elif phase in ("los", "stunde"):
+            # Erste/Zweite Warnung: eingestellte Minuten nennen (ohne Restzeit nur "Bald dran")
+            minuten = int(wert(self.entry, CONF_LOSGEHEN if phase == "los" else CONF_VORWARNUNG) or 0)
+            vorne = f"Noch ca. {minuten} Min." if d.get("eta_minutes") is not None and minuten else "Bald dran"
+            titel = f"{'🚶' if phase == 'los' else '⏰'} {vorne} – noch {n} vor dir"
             chip = f"noch {n}"
         else:
             titel = f"Arzt {ticket}: noch {n} vor dir"
@@ -404,22 +400,3 @@ class ArztNotifier:
             return
         LOGGER.debug("Zone verlassen – Wartenummer wird beendet")
         self.hass.async_create_task(self.c.async_beenden())
-
-    # ---------- Teilen an die App ----------
-    @callback
-    def _bei_teilen(self, event: Event) -> None:
-        if not wert(self.entry, CONF_TEILEN):
-            return
-        uid = event.context.user_id
-        if not uid or uid != user_id_von(self.hass, self.person):
-            return
-        text = " ".join(str(v) for v in (event.data.get("url"), event.data.get("text")) if v)
-        m = RE_TICKET.search(text)
-        if not m:
-            return
-        self.hass.async_create_task(self.c.async_uebernehmen(m.group(0)))
-        self._senden(
-            "🩺 Wartenummer übernommen",
-            "Du bekommst Bescheid, wenn du bald dran bist.",
-            {"tag": f"{self.tag}_erinnerung", "channel": "Arzt", "timeout": 60, **self._klick()},
-        )

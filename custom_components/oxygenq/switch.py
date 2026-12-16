@@ -1,4 +1,4 @@
-"""Schalter für Einstellungen (Erinnerung, Teilen, Leise in der Praxis)."""
+"""Schalter für Einstellungen (Erinnerung, Leise in der Praxis)."""
 from __future__ import annotations
 
 from typing import Any
@@ -9,14 +9,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ArztConfigEntry
-from .const import CONF_ERINNERUNG, CONF_LEISE, CONF_TEILEN
+from .const import CONF_ERINNERUNG, CONF_LEISE
 from .einstellung import einstellung_setzen
 from .notifier import wert
 from .sensor import geraet
 
 SCHALTER = {
     CONF_ERINNERUNG: "mdi:bell-ring-outline",
-    CONF_TEILEN: "mdi:share-variant-outline",
     CONF_LEISE: "mdi:volume-off",
 }
 
