@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Arzt-Wartenummer",
+        "description": "Eine Einrichtung je Person. Alles außer der Person lässt sich später unter „Konfigurieren“ ändern.",
+        "data": {
+          "person": "Person",
+          "notify_service": "Benachrichtigungsdienst",
+          "zone": "Praxis-Zone",
+          "vorwarnung_min": "Vorwarnung (Minuten vorher)",
+          "losgehen_min": "Losgehen (Minuten vorher)",
+          "personen_ersatz": "Losgehen ohne Restzeit (Personen)",
+          "leise_in_zone": "Leise im Wartezimmer",
+          "erinnerung": "Erinnerung beim Ankommen",
+          "erinnerung_min": "Erinnerung nach (Minuten)",
+          "aufraeumen_min": "Aufräumen nach Verlassen (Minuten)",
+          "teilen": "Link per Teilen übernehmen",
+          "kanal": "Benachrichtigungskanal",
+          "dashboard_pfad": "Dashboard-Pfad mit der Scan-Karte",
+          "farbe_warten": "Farbe: Warten",
+          "farbe_stunde": "Farbe: Vorwarnung",
+          "farbe_los": "Farbe: Losgehen",
+          "farbe_naechster": "Farbe: Als Nächstes",
+          "farbe_dran": "Farbe: Dran"
+        },
+        "data_description": {
+          "person": "Die Person, für die gewartet wird (braucht einen Benutzer).",
+          "notify_service": "Handy, das die Live-Benachrichtigung bekommt (notify.mobile_app_…).",
+          "zone": "Für Erinnerung beim Ankommen, leises Zählen im Wartezimmer und Aufräumen beim Verlassen. Leer = aus.",
+          "vorwarnung_min": "Hinweis „Bald dran“ bei dieser Restzeit. 0 = aus.",
+          "losgehen_min": "Hinweis „Zeit loszugehen“ bei dieser Restzeit. 0 = aus.",
+          "personen_ersatz": "Gilt, solange noch keine Zeit pro Patient bekannt ist: Hinweis, wenn weniger als so viele Personen vor dir sind. 0 = aus.",
+          "leise_in_zone": "In der Praxis-Zone kein Vorwarn-/Losgeh-Alarm, nur leises Zählen. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
+          "erinnerung": "In der Praxis-Zone ohne Wartenummer ans Scannen erinnern.",
+          "erinnerung_min": "So lange in der Zone, bevor erinnert wird.",
+          "aufraeumen_min": "Wartenummer beenden, wenn die Zone so lange verlassen ist. 0 = aus.",
+          "teilen": "Einen an die Home-Assistant-App geteilten Oxygen.queue-Link automatisch übernehmen.",
+          "kanal": "Android-Kanal der Live-Benachrichtigung.",
+          "dashboard_pfad": "z. B. /dashboard-arzt/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = keine Aktion.",
+          "farbe_warten": "Hex, z. B. #8AB4E8",
+          "farbe_stunde": "Hex",
+          "farbe_los": "Hex",
+          "farbe_naechster": "Hex",
+          "farbe_dran": "Hex"
+        }
+      }
+    },
+    "error": {
+      "farbe": "Bitte eine Hex-Farbe wie #8AB4E8 eingeben.",
+      "pfad": "Der Pfad muss mit / beginnen.",
+      "notify": "Bitte einen notify.…-Dienst wählen.",
+      "kein_benutzer": "Diese Person hat keinen Home-Assistant-Benutzer."
+    },
+    "abort": {
+      "already_configured": "Für diese Person ist schon eine Wartenummer eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "notify_service": "Benachrichtigungsdienst",
+          "zone": "Praxis-Zone",
+          "vorwarnung_min": "Vorwarnung (Minuten vorher)",
+          "losgehen_min": "Losgehen (Minuten vorher)",
+          "personen_ersatz": "Losgehen ohne Restzeit (Personen)",
+          "leise_in_zone": "Leise im Wartezimmer",
+          "erinnerung": "Erinnerung beim Ankommen",
+          "erinnerung_min": "Erinnerung nach (Minuten)",
+          "aufraeumen_min": "Aufräumen nach Verlassen (Minuten)",
+          "teilen": "Link per Teilen übernehmen",
+          "kanal": "Benachrichtigungskanal",
+          "dashboard_pfad": "Dashboard-Pfad mit der Scan-Karte",
+          "farbe_warten": "Farbe: Warten",
+          "farbe_stunde": "Farbe: Vorwarnung",
+          "farbe_los": "Farbe: Losgehen",
+          "farbe_naechster": "Farbe: Als Nächstes",
+          "farbe_dran": "Farbe: Dran"
+        },
+        "data_description": {
+          "notify_service": "Handy, das die Live-Benachrichtigung bekommt (notify.mobile_app_…).",
+          "zone": "Für Erinnerung beim Ankommen, leises Zählen im Wartezimmer und Aufräumen beim Verlassen. Leer = aus.",
+          "vorwarnung_min": "Hinweis „Bald dran“ bei dieser Restzeit. 0 = aus.",
+          "losgehen_min": "Hinweis „Zeit loszugehen“ bei dieser Restzeit. 0 = aus.",
+          "personen_ersatz": "Gilt, solange noch keine Zeit pro Patient bekannt ist: Hinweis, wenn weniger als so viele Personen vor dir sind. 0 = aus.",
+          "leise_in_zone": "In der Praxis-Zone kein Vorwarn-/Losgeh-Alarm, nur leises Zählen. „Als Nächstes“ und „Dran“ klingeln trotzdem.",
+          "erinnerung": "In der Praxis-Zone ohne Wartenummer ans Scannen erinnern.",
+          "erinnerung_min": "So lange in der Zone, bevor erinnert wird.",
+          "aufraeumen_min": "Wartenummer beenden, wenn die Zone so lange verlassen ist. 0 = aus.",
+          "teilen": "Einen an die Home-Assistant-App geteilten Oxygen.queue-Link automatisch übernehmen.",
+          "kanal": "Android-Kanal der Live-Benachrichtigung.",
+          "dashboard_pfad": "z. B. /dashboard-arzt/scan – Tipp auf die Benachrichtigung öffnet ihn. Leer = keine Aktion.",
+          "farbe_warten": "Hex, z. B. #8AB4E8",
+          "farbe_stunde": "Hex",
+          "farbe_los": "Hex",
+          "farbe_naechster": "Hex",
+          "farbe_dran": "Hex"
+        }
+      }
+    },
+    "error": {
+      "farbe": "Bitte eine Hex-Farbe wie #8AB4E8 eingeben.",
+      "pfad": "Der Pfad muss mit / beginnen.",
+      "notify": "Bitte einen notify.…-Dienst wählen.",
+      "kein_benutzer": "Diese Person hat keinen Home-Assistant-Benutzer."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "personen_vor_mir": {
+        "name": "Personen vor mir"
+      }
+    }
+  },
+  "services": {
+    "uebernehmen": {
+      "name": "Wartenummer übernehmen",
+      "description": "Oxygen.queue-Link für eine Person übernehmen.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "…oxygenq.com/t/…"
+        },
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Welche Person (optional)."
+        },
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Alternativ: Sensor der Person."
+        },
+        "user_id": {
+          "name": "Benutzer-ID",
+          "description": "Alternativ: Benutzer-ID. Ohne Angabe gilt der aufrufende Benutzer."
+        }
+      }
+    },
+    "beenden": {
+      "name": "Wartenummer beenden",
+      "description": "Abfrage stoppen und Benachrichtigung entfernen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Eintrag",
+          "description": "Welche Person (optional)."
+        },
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Alternativ: Sensor der Person."
+        },
+        "user_id": {
+          "name": "Benutzer-ID",
+          "description": "Alternativ: Benutzer-ID."
+        }
+      }
+    }
+  }
+}

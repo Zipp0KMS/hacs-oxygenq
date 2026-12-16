@@ -1,0 +1,35 @@
+uebernehmen:
+  fields:
+    url:
+      required: true
+      example: "https://public.oxygenq.com/t/AbCdEf123"
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: arzt_wartenummer
+    entity_id:
+      selector:
+        entity:
+          integration: arzt_wartenummer
+          domain: sensor
+          multiple: true
+    user_id:
+      selector:
+        text:
+beenden:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: arzt_wartenummer
+    entity_id:
+      selector:
+        entity:
+          integration: arzt_wartenummer
+          domain: sensor
+          multiple: true
+    user_id:
+      selector:
+        text:
