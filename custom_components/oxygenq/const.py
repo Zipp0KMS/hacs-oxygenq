@@ -1,23 +1,41 @@
-"""Konstanten für Arzt-Wartenummer (Oxygen.queue)."""
+"""Konstanten für Oxygen.Q Warteschlange."""
 from __future__ import annotations
 
 import logging
 import re
 
-DOMAIN = "arzt_wartenummer"
+DOMAIN = "oxygenq"
 LOGGER = logging.getLogger(__package__)
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+NAME = "Oxygen.Q Warteschlange"
 
 WS_URL = "wss://public.oxygenq.com/websocket"
 RE_TICKET = re.compile(r"https?://[^\s]*oxygenq\.com/t/([A-Za-z0-9]+)")
 RE_TICKET_ID = re.compile(r"oxygenq\.com/t/([A-Za-z0-9]+)")
 
-CARD_URL = "/arzt_wartenummer/arzt-wartenummer-card.js"
+CARD_URL = "/oxygenq/oxygenq-card.js"
 
 # Einrichtung (data) – im Nachgang über "Konfigurieren" änderbar (options überschreiben data)
 CONF_PERSON = "person"
 CONF_NOTIFY = "notify_service"
 CONF_ZONE = "zone"
+
+# Praxis / Ort der Benachrichtigung
+CONF_PRAXIS_MODUS = "praxis_modus"  # liste | auto | zone | adresse | karte
+CONF_PRAXIS_ID = "praxis_id"
+CONF_PRAXIS_NAME = "praxis_name"
+CONF_ADRESSE = "adresse"
+CONF_ORT = "ort"  # {"latitude", "longitude", "radius"} aus dem Kartenwähler
+CONF_LAT = "latitude"
+CONF_LON = "longitude"
+CONF_RADIUS = "radius"
+MODUS_LISTE = "liste"
+MODUS_AUTO = "auto"
+MODUS_ZONE = "zone"
+MODUS_ADRESSE = "adresse"
+MODUS_KARTE = "karte"
+RADIUS_STANDARD = 100
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 # Optionen
 CONF_VORWARNUNG = "vorwarnung_min"

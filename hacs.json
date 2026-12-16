@@ -1,5 +1,5 @@
 {
-  "name": "Arzt-Wartenummer (Oxygen.queue)",
+  "name": "Oxygen.Q Warteschlange",
   "homeassistant": "2025.2.0",
   "render_readme": true,
   "country": ["DE"]

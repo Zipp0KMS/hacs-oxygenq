@@ -1,0 +1,250 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Oxygen.Q Warteschlange",
+        "description": "One entry per person.",
+        "data": {
+          "person": "Person"
+        },
+        "data_description": {
+          "person": "Needs a Home Assistant user."
+        }
+      },
+      "praxis": {
+        "title": "Practice",
+        "data": {
+          "praxis": "Practice",
+          "radius": "Radius (m)"
+        },
+        "data_description": {
+          "praxis": "Where you wait.",
+          "radius": "0 = default of practice/zone."
+        }
+      },
+      "zone": {
+        "title": "Zone",
+        "data": {
+          "zone": "Zone"
+        },
+        "data_description": {}
+      },
+      "adresse": {
+        "title": "Address",
+        "data": {
+          "praxis_name": "Practice name",
+          "adresse": "Address"
+        },
+        "data_description": {
+          "praxis_name": "Optional.",
+          "adresse": "Searched via OpenStreetMap."
+        }
+      },
+      "karte": {
+        "title": "Check location",
+        "description": "Found: {gefunden}.",
+        "data": {
+          "praxis_name": "Practice name",
+          "ort": "Location and radius"
+        },
+        "data_description": {
+          "praxis_name": "Optional."
+        }
+      },
+      "einstellungen": {
+        "title": "Notification",
+        "data": {
+          "notify_service": "Notify service",
+          "vorwarnung_min": "Early warning (minutes before)",
+          "losgehen_min": "Time to leave (minutes before)",
+          "personen_ersatz": "Leave without ETA (people)",
+          "leise_in_zone": "Quiet at the practice",
+          "erinnerung": "Reminder on arrival",
+          "erinnerung_min": "Reminder after (minutes)",
+          "aufraeumen_min": "Cleanup after leaving (minutes)",
+          "teilen": "Accept shared link",
+          "kanal": "Notification channel",
+          "dashboard_pfad": "Dashboard path with the card",
+          "farbe_warten": "Colour: waiting",
+          "farbe_stunde": "Colour: early warning",
+          "farbe_los": "Colour: time to go",
+          "farbe_naechster": "Colour: next",
+          "farbe_dran": "Colour: your turn"
+        },
+        "data_description": {
+          "notify_service": "Phone that receives the live notification.",
+          "vorwarnung_min": "0 = off.",
+          "losgehen_min": "0 = off.",
+          "personen_ersatz": "Used while no time per patient is known. 0 = off.",
+          "leise_in_zone": "Inside the radius only silent counting.",
+          "erinnerung": "Remind to scan at the practice without a ticket.",
+          "aufraeumen_min": "0 = off.",
+          "dashboard_pfad": "Empty = no action.",
+          "farbe_warten": "Hex",
+          "farbe_stunde": "Hex",
+          "farbe_los": "Hex",
+          "farbe_naechster": "Hex",
+          "farbe_dran": "Hex"
+        }
+      }
+    },
+    "error": {
+      "farbe": "Hex colour like #8AB4E8.",
+      "pfad": "Path must start with /.",
+      "notify": "Choose a notify.… service.",
+      "kein_benutzer": "This person has no user.",
+      "nicht_gefunden": "Address not found."
+    },
+    "abort": {
+      "already_configured": "Already configured for this person."
+    }
+  },
+  "options": {
+    "step": {
+      "praxis": {
+        "title": "Practice",
+        "data": {
+          "praxis": "Practice",
+          "radius": "Radius (m)"
+        },
+        "data_description": {
+          "praxis": "Where you wait.",
+          "radius": "0 = default of practice/zone."
+        }
+      },
+      "zone": {
+        "title": "Zone",
+        "data": {
+          "zone": "Zone"
+        },
+        "data_description": {}
+      },
+      "adresse": {
+        "title": "Address",
+        "data": {
+          "praxis_name": "Practice name",
+          "adresse": "Address"
+        },
+        "data_description": {
+          "praxis_name": "Optional.",
+          "adresse": "Searched via OpenStreetMap."
+        }
+      },
+      "karte": {
+        "title": "Check location",
+        "description": "Found: {gefunden}.",
+        "data": {
+          "praxis_name": "Practice name",
+          "ort": "Location and radius"
+        },
+        "data_description": {
+          "praxis_name": "Optional."
+        }
+      },
+      "einstellungen": {
+        "title": "Notification",
+        "data": {
+          "notify_service": "Notify service",
+          "vorwarnung_min": "Early warning (minutes before)",
+          "losgehen_min": "Time to leave (minutes before)",
+          "personen_ersatz": "Leave without ETA (people)",
+          "leise_in_zone": "Quiet at the practice",
+          "erinnerung": "Reminder on arrival",
+          "erinnerung_min": "Reminder after (minutes)",
+          "aufraeumen_min": "Cleanup after leaving (minutes)",
+          "teilen": "Accept shared link",
+          "kanal": "Notification channel",
+          "dashboard_pfad": "Dashboard path with the card",
+          "farbe_warten": "Colour: waiting",
+          "farbe_stunde": "Colour: early warning",
+          "farbe_los": "Colour: time to go",
+          "farbe_naechster": "Colour: next",
+          "farbe_dran": "Colour: your turn"
+        },
+        "data_description": {
+          "notify_service": "Phone that receives the live notification.",
+          "vorwarnung_min": "0 = off.",
+          "losgehen_min": "0 = off.",
+          "personen_ersatz": "Used while no time per patient is known. 0 = off.",
+          "leise_in_zone": "Inside the radius only silent counting.",
+          "erinnerung": "Remind to scan at the practice without a ticket.",
+          "aufraeumen_min": "0 = off.",
+          "dashboard_pfad": "Empty = no action.",
+          "farbe_warten": "Hex",
+          "farbe_stunde": "Hex",
+          "farbe_los": "Hex",
+          "farbe_naechster": "Hex",
+          "farbe_dran": "Hex"
+        }
+      },
+      "init": {
+        "title": "Oxygen.Q",
+        "menu_options": {
+          "praxis": "Change practice",
+          "einstellungen": "Notification and timing"
+        }
+      }
+    },
+    "error": {
+      "farbe": "Hex colour like #8AB4E8.",
+      "pfad": "Path must start with /.",
+      "notify": "Choose a notify.… service.",
+      "kein_benutzer": "This person has no user.",
+      "nicht_gefunden": "Address not found."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "personen_vor_mir": {
+        "name": "People ahead"
+      }
+    },
+    "binary_sensor": {
+      "in_der_praxis": {
+        "name": "At the practice"
+      }
+    }
+  },
+  "services": {
+    "uebernehmen": {
+      "name": "Take over ticket",
+      "description": "Set an Oxygen.Q link for a person.",
+      "fields": {
+        "url": {
+          "name": "Link",
+          "description": "…oxygenq.com/t/…"
+        },
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Which person (optional)."
+        },
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Alternatively the person's sensor."
+        },
+        "user_id": {
+          "name": "User ID",
+          "description": "Defaults to the calling user."
+        }
+      }
+    },
+    "beenden": {
+      "name": "End ticket",
+      "description": "Stop polling and remove the notification.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Which person (optional)."
+        },
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Alternatively the person's sensor."
+        },
+        "user_id": {
+          "name": "User ID",
+          "description": "Defaults to the calling user."
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Live-Benachrichtigung, Erinnerung, Aufräumen und Teilen-Empfang."""
+"""Live-Benachrichtigung, Praxis-Geofence, Erinnerung, Aufräumen und Teilen-Empfang."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -7,7 +7,9 @@ from typing import Any, Callable
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
+from homeassistant.util.location import distance
 
 from .const import (
     CONF_AUFRAEUMEN_MIN,
@@ -26,14 +28,29 @@ from .const import (
     CONF_PERSONEN_ERSATZ,
     CONF_PFAD,
     CONF_TEILEN,
+    CONF_LAT,
+    CONF_LON,
+    CONF_PRAXIS_ID,
+    CONF_PRAXIS_MODUS,
+    CONF_PRAXIS_NAME,
+    CONF_RADIUS,
     CONF_VORWARNUNG,
     CONF_ZONE,
     DEFAULTS,
+    DOMAIN,
     LOGGER,
+    MODUS_ADRESSE,
+    MODUS_AUTO,
+    MODUS_KARTE,
+    MODUS_LISTE,
+    MODUS_ZONE,
+    NAME,
+    RADIUS_STANDARD,
     RANG,
     RE_TICKET,
 )
 from .coordinator import ArztCoordinator
+from .praxen import Praxisverzeichnis
 
 
 def wert(entry: ConfigEntry, key: str) -> Any:
@@ -54,11 +71,20 @@ def user_id_von(hass: HomeAssistant, person: str | None) -> str | None:
 class ArztNotifier:
     """Alles, was sonst Automationen erledigt hätten."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, coordinator: ArztCoordinator) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        coordinator: ArztCoordinator,
+        verzeichnis: Praxisverzeichnis,
+    ) -> None:
         self.hass = hass
         self.entry = entry
         self.c = coordinator
-        self.tag = f"arzt_wartenummer_{entry.entry_id[:8]}"
+        self.verz = verzeichnis
+        self.signal = f"{DOMAIN}_ort_{entry.entry_id}"
+        self._gemeldet: set[str] = set()
+        self.tag = f"oxygenq_{entry.entry_id[:8]}"
         self.phase_vorher = "keine"
         self.start = 0
         self._dran = False
@@ -72,17 +98,53 @@ class ArztNotifier:
     def person(self) -> str:
         return wert(self.entry, CONF_PERSON)
 
-    @property
-    def zone(self) -> str | None:
-        return wert(self.entry, CONF_ZONE) or None
+    def ort(self) -> dict[str, Any] | None:
+        """Lage der Praxis: {name, latitude, longitude, radius} oder None."""
+        modus = wert(self.entry, CONF_PRAXIS_MODUS) or MODUS_AUTO
+        radius_opt = int(wert(self.entry, CONF_RADIUS) or 0)
+        p: dict[str, Any] | None = None
+        if modus == MODUS_LISTE:
+            p = self.verz.nach_id(wert(self.entry, CONF_PRAXIS_ID))
+        elif modus == MODUS_ZONE:
+            zid = wert(self.entry, CONF_ZONE)
+            z = self.hass.states.get(zid) if zid else None
+            if z and z.attributes.get("latitude") is not None:
+                p = {
+                    "name": z.name,
+                    "latitude": z.attributes["latitude"],
+                    "longitude": z.attributes["longitude"],
+                    "radius": z.attributes.get("radius", RADIUS_STANDARD),
+                }
+        elif modus in (MODUS_ADRESSE, MODUS_KARTE):
+            lat, lon = wert(self.entry, CONF_LAT), wert(self.entry, CONF_LON)
+            if lat is not None and lon is not None:
+                p = {"name": wert(self.entry, CONF_PRAXIS_NAME) or "Praxis", "latitude": lat, "longitude": lon}
+        else:  # automatisch aus dem Ticket
+            p = self.verz.nach_system(self.c.system_id)
+        if not p:
+            return None
+        return {
+            "name": p.get("name") or "Praxis",
+            "latitude": float(p["latitude"]),
+            "longitude": float(p["longitude"]),
+            "radius": radius_opt or int(p.get("radius") or RADIUS_STANDARD),
+        }
+
+    def abstand(self) -> float | None:
+        """Abstand der Person zur Praxis in Metern."""
+        o = self.ort()
+        st = self.hass.states.get(self.person)
+        if not o or not st:
+            return None
+        lat, lon = st.attributes.get("latitude"), st.attributes.get("longitude")
+        if lat is None or lon is None:
+            return None
+        return distance(lat, lon, o["latitude"], o["longitude"])
 
     def starten(self) -> None:
         self._unsubs.append(self.c.async_add_listener(self._bei_daten))
-        if self.zone:
-            self._war_in_zone = self._in_zone()
-            self._unsubs.append(
-                async_track_state_change_event(self.hass, [self.zone, self.person], self._bei_zone)
-            )
+        self._war_in_zone = self._in_zone()
+        self._unsubs.append(async_track_state_change_event(self.hass, [self.person], self._bei_zone))
         if wert(self.entry, CONF_TEILEN):
             self._unsubs.append(self.hass.bus.async_listen("mobile_app.share", self._bei_teilen))
 
@@ -96,10 +158,9 @@ class ArztNotifier:
 
     # ---------- Helfer ----------
     def _in_zone(self) -> bool:
-        if not self.zone:
-            return False
-        z = self.hass.states.get(self.zone)
-        return bool(z and self.person in (z.attributes.get("persons") or []))
+        o = self.ort()
+        a = self.abstand()
+        return bool(o and a is not None and a <= o["radius"])
 
     def _senden(self, title: str | None, message: str, data: dict[str, Any]) -> None:
         dienst = str(wert(self.entry, CONF_NOTIFY) or "")
@@ -150,6 +211,8 @@ class ArztNotifier:
         if not self.c.last_update_success:
             return
         d = self.c.data
+        if d is not None and self.c.system_id:
+            self._praxis_pruefen(self.c.system_id)
         if d is None:
             if self.phase_vorher != "keine" and not self._dran:
                 self._loeschen()
@@ -235,10 +298,43 @@ class ArztNotifier:
             self._dran = True
             self.hass.async_create_task(self.c.async_beenden())
 
-    # ---------- Zone: Erinnerung und Aufräumen ----------
+    def _praxis_pruefen(self, system_id: str) -> None:
+        """Praxis zur System-ID merken bzw. auf unbekannte Praxis hinweisen."""
+        modus = wert(self.entry, CONF_PRAXIS_MODUS) or MODUS_AUTO
+        if self.verz.nach_system(system_id):
+            return
+        if modus != MODUS_AUTO:
+            o = self.ort()
+            if o:
+                self.hass.async_create_task(
+                    self.verz.async_lernen(system_id, {**o, "id": wert(self.entry, CONF_PRAXIS_ID)})
+                )
+            return
+        if system_id in self._gemeldet:
+            return
+        self._gemeldet.add(system_id)
+        self.hass.async_create_task(
+            self.hass.services.async_call(
+                "persistent_notification",
+                "create",
+                {
+                    "notification_id": f"{DOMAIN}_neue_praxis_{system_id}",
+                    "title": f"{NAME}: neue Praxis erkannt",
+                    "message": (
+                        f"Die Wartenummer von **{self.entry.title}** gehört zu einer Praxis, deren Adresse "
+                        "noch nicht bekannt ist. Unter *Einstellungen → Geräte & Dienste → "
+                        f"{NAME} → Konfigurieren → Praxis* die Adresse eintragen – "
+                        "danach gilt sie auch für alle anderen Personen."
+                    ),
+                },
+            )
+        )
+
+    # ---------- Ort: Erinnerung und Aufräumen ----------
     @callback
     def _bei_zone(self, _event: Event) -> None:
         drin = self._in_zone()
+        async_dispatcher_send(self.hass, self.signal)
         if drin == self._war_in_zone:
             return
         self._war_in_zone = drin

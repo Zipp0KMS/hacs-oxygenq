@@ -1,4 +1,4 @@
-"""Arzt-Wartenummer (Oxygen.queue) für Home Assistant."""
+"""Oxygen.Q Warteschlange für Home Assistant."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -30,8 +30,9 @@ from .const import (
 )
 from .coordinator import ArztCoordinator
 from .notifier import ArztNotifier, user_id_von, wert
+from .praxen import Praxisverzeichnis
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -60,7 +61,7 @@ def _eintrag(hass: HomeAssistant, call: ServiceCall, user_fallback: bool = True)
         if e.state is ConfigEntryState.LOADED
     ]
     if not eintraege:
-        raise ServiceValidationError("Arzt-Wartenummer ist nicht eingerichtet.")
+        raise ServiceValidationError("Oxygen.Q Warteschlange ist nicht eingerichtet.")
 
     if eid := call.data.get(ATTR_ENTRY_ID):
         for e in eintraege:
@@ -86,12 +87,15 @@ def _eintrag(hass: HomeAssistant, call: ServiceCall, user_fallback: bool = True)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Karte bereitstellen und Dienste anmelden (einmalig)."""
+    """Praxisliste laden, Karte bereitstellen und Dienste anmelden (einmalig)."""
+    verz = Praxisverzeichnis(hass)
+    await verz.async_laden()
+    hass.data[DOMAIN] = verz
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
                 CARD_URL,
-                str(Path(__file__).parent / "frontend" / "arzt-wartenummer-card.js"),
+                str(Path(__file__).parent / "frontend" / "oxygenq-card.js"),
                 cache_headers=False,
             )
         ]
@@ -120,7 +124,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ArztConfigEntry) -> bool
     await coordinator.async_laden()
     if coordinator.link:
         await coordinator.async_refresh()
-    notifier = ArztNotifier(hass, entry, coordinator)
+    notifier = ArztNotifier(hass, entry, coordinator, hass.data[DOMAIN])
     entry.runtime_data = ArztDaten(coordinator, notifier)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     notifier.starten()

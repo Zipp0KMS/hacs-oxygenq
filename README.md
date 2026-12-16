@@ -1,73 +1,75 @@
-# Arzt-Wartenummer (Oxygen.queue) für Home Assistant
+# Oxygen.Q Warteschlange für Home Assistant
 
-Zeigt, wie viele Personen beim Arzt noch vor dir sind – für Praxen, die **Oxygen.queue** nutzen (QR-Code auf dem Wartezettel, Link `…oxygenq.com/t/…`). Mit Android-Live-Benachrichtigung, Erinnerung beim Ankommen und automatischem Aufräumen.
+Zeigt, wie viele Personen beim Arzt noch vor dir sind – für Praxen mit dem Aufrufsystem **Oxygen.Q** (QR-Code auf dem Wartezettel, Link `…oxygenq.com/t/…`). Mit Android-Live-Benachrichtigung, Erinnerung beim Ankommen und automatischem Aufräumen.
 
 ## Funktionen
 
-- **Sensor „Personen vor mir“** je Person, mit Nummer, zuletzt aufgerufener Nummer, Ø Minuten pro Patient, geschätzter Restzeit und Raum beim Aufruf
+- **Sensor „Personen vor mir“** je Person: Nummer, zuletzt aufgerufene Nummer, Ø Minuten pro Patient, geschätzte Restzeit, Raum beim Aufruf
+- **Binärsensor „In der Praxis“**: eigener Bereich um die gewählte Praxis (Radius einstellbar), Abstand als Attribut
+- **Praxisauswahl**: aus der mitgelieferten Liste, automatisch aus der Wartenummer, vorhandene HA-Zone, Adresse (OpenStreetMap) oder Punkt auf der Karte
 - **Abfrage nur bei aktiver Nummer**: alle 60 s, bei höchstens 1 Person vor dir alle 5 s
-- **Live-Benachrichtigung** (Android, Companion-App) mit Phasen und Farben: Warten → Bald dran → Zeit loszugehen → Als Nächstes → Dran (mit Raum). Klingelt nur, wenn es dringender wird; Fortschrittsbalken
-- **Leise im Wartezimmer**: in der Praxis-Zone nur „Als Nächstes“ und „Dran“ mit Ton
-- **Erinnerung** beim Ankommen in der Praxis-Zone, falls noch keine Nummer gescannt ist
-- **Aufräumen**: Nummer wird beendet, wenn du die Zone verlassen hast
+- **Live-Benachrichtigung** (Android, Companion-App) mit Phasen und Farben: Warten → Bald dran → Zeit loszugehen → Als Nächstes → Dran (mit Raum); klingelt nur, wenn es dringender wird; Fortschrittsbalken
+- **Leise in der Praxis**: dort nur „Als Nächstes“ und „Dran“ mit Ton
+- **Erinnerung** beim Ankommen, falls noch keine Nummer gescannt ist
+- **Aufräumen**: Nummer wird beendet, wenn du die Praxis verlassen hast
 - **Teilen**: Link aus Kamera/Google Lens an die Home-Assistant-App teilen → wird übernommen
-- **Scan-Karte** mit eigenem Kamera-Scanner (wird automatisch geladen, keine Ressource nötig)
-- **Dienste** `arzt_wartenummer.uebernehmen` und `arzt_wartenummer.beenden`
+- **Karte** mit eigenem QR-Scanner (wird automatisch geladen)
+- **Dienste** `oxygenq.uebernehmen` und `oxygenq.beenden`
 
 ## Installation
 
-### Manuell
-1. Ordner `custom_components/arzt_wartenummer` nach `/config/custom_components/` kopieren
-2. Home Assistant neu starten
+### HACS
+HACS → ⋮ → *Benutzerdefinierte Repositories* → `https://github.com/Zipp0KMS/hacs-oxygenq`, Typ *Integration* → **Oxygen.Q Warteschlange** installieren → Home Assistant neu starten.
 
-### HACS (nur bei öffentlichem Repository)
-HACS → Integrationen → ⋮ → Benutzerdefinierte Repositories → Link zu diesem Repository, Kategorie „Integration“ → installieren → neu starten.
+### Manuell
+Ordner `custom_components/oxygenq` nach `/config/custom_components/` kopieren und neu starten.
 
 ## Einrichtung
 
-Einstellungen → Geräte & Dienste → Integration hinzufügen → **Arzt-Wartenummer**. Eine Einrichtung **je Person**:
+*Einstellungen → Geräte & Dienste → Integration hinzufügen → Oxygen.Q Warteschlange.* Eine Einrichtung **je Person**:
 
-| Feld | Bedeutung |
-|---|---|
-| Person | Wer wartet (braucht einen HA-Benutzer, damit Karte und Teilen die Person erkennen) |
-| Benachrichtigungsdienst | `notify.mobile_app_<handy>` |
-| Praxis-Zone | Zone um die Praxis (optional; für Erinnerung, Leise, Aufräumen) |
-| Vorwarnung / Losgehen | Minuten Restzeit für die Hinweise, 0 = aus |
-| Losgehen ohne Restzeit | Personenzahl, solange noch keine Zeit pro Patient bekannt ist |
-| Erinnerung, Aufräumen | an/aus und Minuten |
-| Link per Teilen übernehmen | an/aus |
-| Kanal, Dashboard-Pfad, Farben | Aussehen und Tipp-Aktion der Benachrichtigung |
+1. **Person** – braucht einen HA-Benutzer (Karte und Teilen erkennen darüber die Person)
+2. **Praxis** und **Radius**
+   - *Praxis aus der Liste* – Lage und Radius sind hinterlegt
+   - *Automatisch aus der Wartenummer* – nach dem ersten Scan wird die Praxis erkannt; ist sie unbekannt, erscheint ein Hinweis, einmal die Adresse einzutragen. Danach kennt die Integration die Praxis für alle Personen
+   - *Vorhandene Zone* – Lage und Radius aus der Zone
+   - *Adresse eingeben* – Suche über OpenStreetMap, danach Lage und Radius auf der Karte prüfen
+   - *Punkt auf der Karte* – Lage und Radius direkt wählen
+3. **Benachrichtigung** – Handy (`notify.mobile_app_…`), Vorwarnung/Losgehen in Minuten (0 = aus), Ersatz-Personenzahl, Leise, Erinnerung, Aufräumen, Teilen, Kanal, Dashboard-Pfad, Farben
 
-**Alles außer der Person** lässt sich später unter *Geräte & Dienste → Arzt-Wartenummer → Konfigurieren* ändern; die Änderung gilt sofort.
+**Alles außer der Person** lässt sich später unter *Konfigurieren* ändern (*Praxis ändern* bzw. *Benachrichtigung und Zeiten*); die Änderung gilt sofort.
+
+### Praxis zur Liste hinzufügen
+Die Liste steht in `custom_components/oxygenq/praxen.json` (Name, Adresse, Lage, Radius, optional `system_id`). Die `system_id` einer Praxis zeigt der Sensor als Attribut, sobald eine Wartenummer aktiv ist. Neue Praxen gern per Issue oder Pull Request melden.
 
 ## Karte
 
 ```yaml
-type: custom:arzt-wartenummer-card
-# entity: sensor.arzt_wartenummer_max_personen_vor_mir   # optional, sonst angemeldeter Benutzer
+type: custom:oxygenq-card
+# entity: sensor.oxygen_q_max_personen_vor_mir   # optional, sonst angemeldeter Benutzer
 ```
 
-Die Karte zeigt automatisch die Nummer des angemeldeten Benutzers. Mit `?scan=1` an der Dashboard-URL startet der Scanner sofort (z. B. aus einer Benachrichtigung oder einem Widget). Trage den Pfad des Dashboards mit der Karte in den Einstellungen als **Dashboard-Pfad** ein, dann öffnet ein Tipp auf die Benachrichtigung die Karte.
-
-Der Scanner braucht Kamerazugriff (Home-Assistant-App oder https). Ohne BarcodeDetector wird jsQR von cdn.jsdelivr.net nachgeladen.
+Mit `?scan=1` an der Dashboard-URL startet der Scanner sofort. Trage den Dashboard-Pfad in den Einstellungen ein, dann öffnet ein Tipp auf die Benachrichtigung die Karte. Der Scanner braucht Kamerazugriff (HA-App oder https); ohne BarcodeDetector wird jsQR von cdn.jsdelivr.net geladen.
 
 ## Dienste
 
 ```yaml
-action: arzt_wartenummer.uebernehmen
+action: oxygenq.uebernehmen
 data:
   url: https://public.oxygenq.com/t/AbCdEf123
-  entity_id: sensor.arzt_wartenummer_max_personen_vor_mir   # oder config_entry_id / user_id; bei nur einer Person nicht nötig
+  entity_id: sensor.oxygen_q_max_personen_vor_mir   # oder config_entry_id / user_id; bei nur einer Person nicht nötig
 ```
 
 ```yaml
-action: arzt_wartenummer.beenden
+action: oxygenq.beenden
 data:
-  entity_id: sensor.arzt_wartenummer_max_personen_vor_mir
+  entity_id: sensor.oxygen_q_max_personen_vor_mir
 ```
 
 ## Hinweise
 
-- Inoffiziell, nicht von Oxygen.queue. Nutzt die öffentliche Websocket-Schnittstelle von `public.oxygenq.com`, die sich jederzeit ändern kann.
+- Inoffiziell, nicht vom Hersteller von Oxygen.Q. Nutzt die öffentliche Schnittstelle von `public.oxygenq.com`, die sich jederzeit ändern kann.
 - Die Restzeit ist eine Schätzung aus den heutigen Aufrufen.
+- Adresssuche: © OpenStreetMap-Mitwirkende (Nominatim), nur bei der Einrichtung.
+- Der Bereich „In der Praxis“ nutzt den Standort der Person (Companion-App); er ersetzt keine HA-Zone und legt keine an.
 - Live-Benachrichtigungen sind für Android gedacht; iOS zeigt eine normale Benachrichtigung.

@@ -1,6 +1,6 @@
-// Arzt-Wartenummer – Scan-Karte (wird von der Integration automatisch geladen)
-// Karte: type: custom:arzt-wartenummer-card
-// Optional: entity: sensor.arzt_wartenummer_<person>_personen_vor_mir
+// Oxygen.Q Warteschlange – Karte (wird von der Integration automatisch geladen)
+// Karte: type: custom:oxygenq-card
+// Optional: entity: sensor.oxygen_q_<person>_personen_vor_mir
 //           (ohne Angabe: Sensor des angemeldeten Benutzers)
 // Autostart des Scanners: Dashboard-URL mit ?scan=1 öffnen.
 
@@ -8,7 +8,7 @@ const RE_TICKET = /https?:\/\/[^\s]*oxygenq\.com\/t\/[A-Za-z0-9]+/;
 const PASTELL = { info: "#B8D8EE", bald: "#F6D9A8" };
 const uhr = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
-class ArztWartenummerCard extends HTMLElement {
+class OxygenqCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
   }
@@ -46,7 +46,7 @@ class ArztWartenummerCard extends HTMLElement {
     const uid = this._hass.user && this._hass.user.id;
     return Object.keys(this._hass.states).find((id) => {
       const a = this._hass.states[id].attributes || {};
-      return id.startsWith("sensor.") && a.integration === "arzt_wartenummer" && a.user_id === uid;
+      return id.startsWith("sensor.") && a.integration === "oxygenq" && a.user_id === uid;
     });
   }
 
@@ -92,7 +92,7 @@ class ArztWartenummerCard extends HTMLElement {
           <div class="kopf">
             <div class="symbol"><ha-icon icon="mdi:doctor"></ha-icon></div>
             <div style="flex:1; min-width:0">
-              <div class="titel">Arzt-Wartenummer</div>
+              <div class="titel">Oxygen.Q Warteschlange</div>
               <div class="unter" id="unter"></div>
             </div>
           </div>
@@ -181,11 +181,11 @@ class ArztWartenummerCard extends HTMLElement {
   async _uebernehmen(url) {
     const m = (url || "").match(RE_TICKET);
     if (!m) {
-      this._meldung("Das war kein Oxygen.queue-QR-Code.");
+      this._meldung("Das war kein Oxygen.Q-QR-Code.");
       return false;
     }
     try {
-      await this._hass.callService("arzt_wartenummer", "uebernehmen", { url: m[0], entity_id: [this._sensorId] });
+      await this._hass.callService("oxygenq", "uebernehmen", { url: m[0], entity_id: [this._sensorId] });
       this._meldung("Wartenummer übernommen ✔");
       return true;
     } catch (e) {
@@ -196,7 +196,7 @@ class ArztWartenummerCard extends HTMLElement {
 
   async _beenden() {
     try {
-      await this._hass.callService("arzt_wartenummer", "beenden", { entity_id: [this._sensorId] });
+      await this._hass.callService("oxygenq", "beenden", { entity_id: [this._sensorId] });
       this._meldung("Wartenummer beendet.");
     } catch (e) {
       this._meldung("Fehler: " + (e && e.message ? e.message : e));
@@ -297,8 +297,8 @@ class ArztWartenummerCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("arzt-wartenummer-card")) customElements.define("arzt-wartenummer-card", ArztWartenummerCard);
+if (!customElements.get("oxygenq-card")) customElements.define("oxygenq-card", OxygenqCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "arzt-wartenummer-card")) {
-  window.customCards.push({ type: "arzt-wartenummer-card", name: "Arzt-Wartenummer", description: "QR-Code der Oxygen.queue-Wartenummer scannen und Stand anzeigen" });
+if (!window.customCards.some((c) => c.type === "oxygenq-card")) {
+  window.customCards.push({ type: "oxygenq-card", name: "Oxygen.Q Warteschlange", description: "QR-Code der Oxygen.Q-Wartenummer scannen und Stand anzeigen" });
 }

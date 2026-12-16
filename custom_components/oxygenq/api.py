@@ -121,6 +121,7 @@ def auswerten(docs: dict[str, dict], ticket_id: str) -> dict[str, Any]:
     return {
         "ahead": ahead,
         "ticket": me.get("ticket_text"),
+        "system_id": me.get("system_id"),
         "state": state,
         "zone": me.get("zone"),
         "last_call": last.get("ticket_text"),

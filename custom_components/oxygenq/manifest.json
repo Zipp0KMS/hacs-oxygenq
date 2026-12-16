@@ -1,0 +1,14 @@
+{
+  "domain": "oxygenq",
+  "name": "Oxygen.Q Warteschlange",
+  "after_dependencies": ["mobile_app", "zone", "person", "persistent_notification"],
+  "codeowners": ["@Zipp0KMS"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend"],
+  "documentation": "https://github.com/Zipp0KMS/hacs-oxygenq",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Zipp0KMS/hacs-oxygenq/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

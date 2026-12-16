@@ -8,11 +8,11 @@ uebernehmen:
     config_entry_id:
       selector:
         config_entry:
-          integration: arzt_wartenummer
+          integration: oxygenq
     entity_id:
       selector:
         entity:
-          integration: arzt_wartenummer
+          integration: oxygenq
           domain: sensor
           multiple: true
     user_id:
@@ -23,11 +23,11 @@ beenden:
     config_entry_id:
       selector:
         config_entry:
-          integration: arzt_wartenummer
+          integration: oxygenq
     entity_id:
       selector:
         entity:
-          integration: arzt_wartenummer
+          integration: oxygenq
           domain: sensor
           multiple: true
     user_id:

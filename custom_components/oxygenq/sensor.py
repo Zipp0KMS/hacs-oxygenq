@@ -15,6 +15,18 @@ from .coordinator import ArztCoordinator
 from .notifier import user_id_von, wert
 
 
+def geraet(entry: ArztConfigEntry) -> DeviceInfo:
+    """Gemeinsames Gerät je Person."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=entry.title,
+        manufacturer="Oxygen.Q",
+        model="Warteschlange",
+        sw_version=VERSION,
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ArztConfigEntry,
@@ -35,14 +47,7 @@ class PersonenVorMir(CoordinatorEntity[ArztCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_personen_vor_mir"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer="Oxygen.queue",
-            model="Wartenummer",
-            sw_version=VERSION,
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_device_info = geraet(entry)
 
     @property
     def available(self) -> bool:
@@ -74,4 +79,6 @@ class PersonenVorMir(CoordinatorEntity[ArztCoordinator], SensorEntity):
             "minutes_per_patient": d.get("minutes_per_patient"),
             "eta_minutes": d.get("eta_minutes"),
             "losgehen_min": wert(self._entry, CONF_LOSGEHEN),
+            "system_id": self.coordinator.system_id,
+            "praxis": (self._entry.runtime_data.notifier.ort() or {}).get("name"),
         }

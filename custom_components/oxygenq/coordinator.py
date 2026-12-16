@@ -29,16 +29,18 @@ class ArztCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         )
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.link: str | None = None
+        self.system_id: str | None = None
 
     async def async_laden(self) -> None:
         """Gespeicherten Link nach Neustart laden."""
         gespeichert = await self._store.async_load() or {}
         self.link = gespeichert.get("link") or None
+        self.system_id = gespeichert.get("system_id") or None
         if self.link:
             self.update_interval = timedelta(seconds=SCAN_NORMAL)
 
     async def _speichern(self) -> None:
-        await self._store.async_save({"link": self.link})
+        await self._store.async_save({"link": self.link, "system_id": self.system_id})
 
     async def _async_update_data(self) -> dict[str, Any] | None:
         ticket_id = ticket_id_aus(self.link)
@@ -60,6 +62,9 @@ class ArztCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         schnell = daten.get("state") != "called" and ahead is not None and ahead <= 1
         self.update_interval = timedelta(seconds=SCAN_SCHNELL if schnell else SCAN_NORMAL)
         daten["link"] = self.link
+        if daten.get("system_id") and daten["system_id"] != self.system_id:
+            self.system_id = daten["system_id"]
+            await self._speichern()
         return daten
 
     async def async_uebernehmen(self, url: str) -> None:
