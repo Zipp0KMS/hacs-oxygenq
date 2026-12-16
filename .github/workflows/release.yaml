@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - custom_components/oxygenq/manifest.json
+      - .github/workflows/release.yaml
   workflow_dispatch:
 
 permissions:
